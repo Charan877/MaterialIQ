@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}{{ material.name }} - Details & Price History{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <a href="{{ url_for('materials.index') }}" class="text-decoration-none text-muted small">
+        <i class="bi bi-arrow-left"></i> Materials Catalog
+      </a>
+      <span class="text-muted">/</span>
+      <span class="badge badge-neutral">{{ material.category }}</span>
+      {% if material.brand %}
+        <span class="badge bg-light text-dark border"><i class="bi bi-award me-1" style="color: var(--brass-gold);"></i>{{ material.brand }}</span>
+      {% endif %}
+    </div>
+    <h2 class="h3 fw-bold mb-0" style="color: var(--text-heading); letter-spacing: -0.02em;">{{ material.name }}</h2>
+  </div>
+
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('prices.new', material_id=material.id) }}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-plus-circle me-1"></i>Record Quotation
+    </a>
+    <a href="{{ url_for('analytics.index', material_id=material.id) }}" class="btn btn-dark btn-sm">
+      <i class="bi bi-graph-up me-1"></i>Analyze Trends
+    </a>
+    <a href="{{ url_for('materials.edit', id=material.id) }}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-pencil me-1"></i>Edit
+    </a>
+    <form action="{{ url_for('materials.delete', id=material.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this material and all its price records?');">
+      <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Material">
+        <i class="bi bi-trash"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Technical Details Card with 3D Material Texture Swatch -->
+{% set cat_slug = material.category|lower|replace(' & ', '-')|replace(' ', '-') %}
+<div class="card overflow-hidden mb-4">
+  <div class="material-swatch-box texture-{{ cat_slug }} d-flex align-items-end p-3" style="height: 100px;">
+    <span class="badge bg-dark bg-opacity-75 text-white" style="backdrop-filter: blur(4px);">
+      <i class="bi bi-layers me-1"></i>Material Texture Preview: {{ material.category }}
+    </span>
+  </div>
+  <div class="p-4">
+    <div class="row g-3">
+      <div class="col-md-3">
+        <div class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Variety / Specifications</div>
+        <div class="fw-semibold text-dark mt-1">{{ material.specification or 'Standard specification' }}</div>
+      </div>
+      <div class="col-md-2">
+        <div class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Surface Finish</div>
+        <div class="fw-semibold text-dark mt-1">{{ material.finish or 'Standard Finish' }}</div>
+      </div>
+      <div class="col-md-2">
+        <div class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Dimensions / Size</div>
+        <div class="fw-semibold text-dark mt-1">{{ material.dimensions or 'Standard Sheet / Slab' }}</div>
+      </div>
+      <div class="col-md-1">
+        <div class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Unit</div>
+        <div class="fw-bold mt-1" style="color: var(--forest-green);">{{ material.unit }}</div>
+      </div>
+      <div class="col-md-4">
+        <div class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Application Notes & Description</div>
+        <div class="text-secondary small mt-1">{{ material.description or 'No specific description provided.' }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Price Analytics Cards -->
+{% if stats.count > 0 %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card-metric">
+      <div class="metric-title">Latest Recorded Price</div>
+      <div class="metric-value">{{ stats.latest_price|currency }}</div>
+      <small class="text-muted">per {{ material.unit }}</small>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-lg-3">
+    <div class="card-metric">
+      <div class="metric-title">Price Change</div>
+      {% if stats.price_diff is not none %}
+        <div class="metric-value {% if stats.price_diff > 0 %}text-danger{% elif stats.price_diff < 0 %}text-success{% else %}text-muted{% endif %}">
+          {% if stats.price_diff > 0 %}+{% endif %}{{ stats.price_diff|currency }}
+        </div>
+        <div class="mt-1">
+          <span class="badge {% if stats.price_diff > 0 %}badge-increase{% elif stats.price_diff < 0 %}badge-decrease{% else %}badge-neutral{% endif %}">
+            {{ stats.pct_change|pct }} vs prior quote
+          </span>
+        </div>
+      {% else %}
+        <div class="metric-value text-muted">-</div>
+        <small class="text-muted">Baseline quote only</small>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-lg-3">
+    <div class="card-metric">
+      <div class="metric-title">Historical Price Range</div>
+      <div class="fs-5 fw-bold text-dark mt-1">
+        {{ stats.min_price|currency }} &ndash; {{ stats.max_price|currency }}
+      </div>
+      <small class="text-muted">Spread: {{ (stats.max_price - stats.min_price)|currency }}</small>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-lg-3">
+    <div class="card-metric">
+      <div class="metric-title">Average Recorded Price</div>
+      <div class="metric-value" style="color: var(--brass-gold);">{{ stats.avg_price|currency }}</div>
+      <small class="text-muted">Across {{ stats.count }} recorded quotations</small>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Quotation History Table -->
+<div class="card">
+  <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+    <div>
+      <h5 class="fw-bold mb-0 text-dark">Historical Quotation Records</h5>
+      <small class="text-muted">All preserved dated quotations for {{ material.name }}</small>
+    </div>
+    <a href="{{ url_for('prices.new', material_id=material.id) }}" class="btn btn-primary-custom btn-sm">
+      <i class="bi bi-plus-lg me-1"></i>Record Quotation
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Quotation Date</th>
+          <th>Supplier</th>
+          <th>Quoted Price</th>
+          <th>Source Type</th>
+          <th>Notes</th>
+          <th>Data Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in price_records %}
+        <tr>
+          <td class="fw-medium text-dark">{{ rec.recorded_date }}</td>
+          <td>
+            {% if rec.supplier_name %}
+              <a href="{{ url_for('suppliers.view', id=rec.supplier_id) }}" class="text-decoration-none fw-semibold text-dark">
+                {{ rec.supplier_name }}
+              </a>
+              <div class="small text-muted">{{ rec.supplier_location or '' }}</div>
+            {% else %}
+              <span class="text-muted">Direct / Unassigned</span>
+            {% endif %}
+          </td>
+          <td class="fw-bold fs-6 text-dark">
+            {{ rec.price|currency }} <small class="text-muted fw-normal">/{{ rec.unit }}</small>
+          </td>
+          <td><span class="badge bg-light text-secondary border">{{ rec.source_type }}</span></td>
+          <td><small class="text-muted">{{ rec.notes or '-' }}</small></td>
+          <td>
+            {% if rec.is_sample %}
+              <span class="badge badge-sample" title="Simulated sample quotation">Sample Data</span>
+            {% else %}
+              <span class="badge badge-real">Verified Quote</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <div class="btn-group btn-group-sm">
+              <a href="{{ url_for('prices.edit', id=rec.id) }}" class="btn btn-outline-secondary" title="Edit Quotation">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form action="{{ url_for('prices.delete', id=rec.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this price record?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center py-5 text-muted">
+            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+            No quotations recorded for this material yet.
+            <div class="mt-2">
+              <a href="{{ url_for('prices.new', material_id=material.id) }}" class="btn btn-primary-custom btn-sm">
+                Add First Quotation
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

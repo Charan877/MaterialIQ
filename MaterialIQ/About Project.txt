@@ -1,0 +1,925 @@
+# MATERIALIQ
+
+## Intelligent Price Forecasting and Procurement Intelligence for Interior Businesses
+
+### 1. PROJECT OVERVIEW
+
+Project Name: MaterialIQ
+
+Full Project Title: MaterialIQ: Intelligent Price Forecasting for Interior Businesses
+
+Project Category: Entrepreneurship, Artificial Intelligence, Machine Learning, Data Analytics, and Business Intelligence.
+
+Primary Objective:
+
+The main objective of MaterialIQ is to help interior design businesses make better purchasing decisions by tracking material prices, analyzing historical price trends, and forecasting future prices. It also aims to help businesses compare supplier quotations, estimate future project costs, identify potential purchasing opportunities, and improve cost management.
+
+Target Users:
+
+* Interior design companies
+* Interior designers
+* Interior contractors
+* Small and medium-sized interior businesses
+* Procurement managers
+* Businesses managing residential and commercial interior projects
+
+Development Environment: Antigravity, assisted by SPIDY.
+
+First Project Report Deadline: 15 October 2026.
+
+Current Development Priority: Stage 1 planning, project design, and preparation of an initial prototype if time permits.
+
+IMPORTANT: Do not attempt to complete the entire application immediately. Our first milestone is the initial project report. Understand the requirements, inspect the existing workspace, propose a development plan, and implement only what is necessary for this milestone.
+
+---
+
+# 2. BUSINESS PROBLEM
+
+Interior design businesses purchase materials such as plywood, MDF boards, laminates, tiles, paint, glass, lighting, and hardware.
+
+These materials may have different prices depending on their specifications, quality, supplier, location, quantity, and date of quotation.
+
+Businesses may encounter several challenges:
+
+1. Material prices are recorded in scattered spreadsheets, quotations, or documents.
+2. Comparing quotations from multiple suppliers can be time-consuming.
+3. Historical price movements may not be tracked systematically.
+4. Businesses may find it difficult to estimate future material costs.
+5. Unexpected material-price changes can affect project budgets and profit margins.
+6. Businesses may lack a centralized system for reviewing historical prices and supplier quotations.
+7. Purchasing decisions may depend heavily on manual calculations and individual experience.
+
+MaterialIQ aims to address these problems by providing a centralized material-price tracking, analytics, forecasting, and procurement-support platform.
+
+The application should help users make informed purchasing decisions using recorded data and model-generated insights.
+
+Do not claim that the system guarantees lower costs or eliminates price uncertainty. It should provide decision support, not guaranteed outcomes.
+
+---
+
+# 3. PROPOSED SOLUTION
+
+MaterialIQ will be a web-based application that combines material-price management, supplier comparison, historical price analytics, machine-learning forecasting, and project-cost estimation.
+
+Users will be able to:
+
+* View material prices in a centralized dashboard.
+* Add and manage material records.
+* Record dated supplier quotations.
+* Compare prices between suppliers.
+* Analyze historical price movements.
+* View forecasts for future material prices.
+* Calculate estimated material costs for interior projects.
+* Review potential cost changes.
+* Make better-informed procurement decisions.
+
+The application should be practical, understandable, and suitable for small and medium-sized interior businesses.
+
+The system should be modular so additional features can be introduced later.
+
+---
+
+# 4. PROJECT SCOPE
+
+The project will be developed in stages.
+
+## STAGE 1: PROJECT PLANNING AND INITIAL REPORT
+
+Deadline: 15 October 2026.
+
+Priorities:
+
+1. Finalize the project requirements.
+2. Define the problem statement and objectives.
+3. Document the existing system and its limitations.
+4. Define the proposed solution.
+5. Finalize the technology stack.
+6. Design the system architecture.
+7. Define the database structure.
+8. Plan the dataset and data collection process.
+9. Design the dashboard interface.
+10. Prepare the initial prototype if time permits.
+11. Prepare documentation for the first project report.
+
+The first report does not require us to pretend that all planned features have already been implemented.
+
+Clearly distinguish between:
+
+* Planned features
+* Implemented features
+* Features awaiting development
+* Features requiring real-world data
+
+Do not spend the limited time before the first report implementing advanced features unnecessarily.
+
+## STAGE 2: CORE APPLICATION
+
+After the first report, implement:
+
+1. Dashboard
+2. Material management
+3. Supplier management
+4. Price tracking
+5. Historical price analytics
+6. Cost calculator
+7. Database integration
+
+## STAGE 3: MACHINE-LEARNING FORECASTING
+
+Implement:
+
+1. Data cleaning and validation.
+2. Historical price analysis.
+3. Forecasting baselines.
+4. Machine-learning model development.
+5. Model evaluation.
+6. Forecast visualization.
+7. Forecast uncertainty where appropriate.
+8. Integration with the application.
+
+## STAGE 4: INTEGRATION AND TESTING
+
+Complete:
+
+1. End-to-end integration.
+2. Input validation.
+3. Error handling.
+4. Database testing.
+5. Model evaluation.
+6. Interface testing.
+7. Documentation.
+8. Demonstration preparation.
+
+Do not start all stages simultaneously.
+
+---
+
+# 5. CORE APPLICATION MODULES
+
+## MODULE 1: BUSINESS DASHBOARD
+
+Purpose:
+
+Provide an overview of recorded material prices, supplier quotations, historical trends, and forecast information.
+
+Proposed components:
+
+* Total materials recorded.
+* Number of suppliers.
+* Latest recorded quotations.
+* Materials with recent price increases.
+* Materials with recent price decreases.
+* Materials with insufficient historical data.
+* Historical price chart.
+* Forecast summary.
+* Material-cost calculator shortcut.
+
+Example dashboard:
+
+MaterialIQ
+Intelligent Procurement Dashboard
+
+Materials Tracked: 25
+Suppliers Recorded: 8
+Latest Quotations: 46
+Forecasts Available: 12
+
+These numbers are illustrative only. The application must display actual database values or clearly labeled demonstration data.
+
+The dashboard should use a clean, modern, professional interface.
+
+## MODULE 2: MATERIAL MANAGEMENT
+
+Purpose:
+
+Allow users to maintain a catalog of materials used in interior projects.
+
+Initial material categories:
+
+1. Plywood
+2. MDF boards
+3. Laminates
+4. Tiles
+5. Hardware
+
+Additional categories may include paint, glass, lighting, and other interior materials.
+
+Required material fields:
+
+* Material ID
+* Material name
+* Category
+* Brand, where applicable
+* Grade or specification
+* Unit of measurement
+* Description
+* Active status
+
+Users should be able to:
+
+* Add materials.
+* View material details.
+* Edit material information.
+* Search and filter materials.
+* View a material's historical quotations.
+
+Material specifications and units must be consistent when comparing prices.
+
+For example, prices per sheet must not be compared directly with prices per square foot without a valid conversion.
+
+## MODULE 3: SUPPLIER MANAGEMENT
+
+Purpose:
+
+Maintain supplier information for quotation comparison.
+
+Suggested fields:
+
+* Supplier ID
+* Supplier name
+* Contact information, if available and authorized
+* Business location
+* Notes
+* Active status
+
+Users should be able to add, view, edit, search, and filter suppliers.
+
+Do not invent real supplier records. Use clearly labeled sample suppliers during development.
+
+## MODULE 4: MATERIAL PRICE TRACKING
+
+Purpose:
+
+Record material prices over time.
+
+Each price record should contain:
+
+* Price record ID
+* Material ID
+* Supplier ID
+* Quotation date
+* Price
+* Unit
+* Material specification
+* Location, where relevant
+* Source of the price record
+* Notes, if necessary
+
+Users should be able to:
+
+* Add a new price record.
+* View historical quotations.
+* Filter by material.
+* Filter by supplier.
+* Filter by date.
+* Compare supplier quotations.
+* Identify the latest recorded price.
+
+Do not overwrite historical prices when a new quotation arrives.
+
+Each quotation should be recorded as a separate dated observation.
+
+This is necessary for historical analysis and forecasting.
+
+## MODULE 5: HISTORICAL PRICE ANALYTICS
+
+Purpose:
+
+Help users understand how material prices have changed.
+
+Features:
+
+* Historical price charts.
+* Date-range filtering.
+* Price change calculations.
+* Percentage change calculations.
+* Minimum and maximum recorded prices.
+* Average recorded price.
+* Supplier price comparison.
+* Material-specific trend analysis.
+
+Example:
+
+Material: Plywood
+
+Previous recorded price: ₹95 per square foot
+Latest recorded price: ₹98 per square foot
+
+Absolute change:
+
+₹98 - ₹95 = ₹3 per square foot.
+
+Percentage change:
+
+((₹98 - ₹95) / ₹95) × 100.
+
+Result: Approximately 3.16% increase.
+
+These values are illustrative.
+
+The application must calculate such metrics from actual stored records rather than hardcoding results.
+
+Important: A historical increase does not automatically mean that prices will continue increasing.
+
+## MODULE 6: MACHINE-LEARNING PRICE FORECASTING
+
+This is the central AI/ML component of MaterialIQ.
+
+Purpose:
+
+Analyze suitable historical material-price observations and estimate future prices.
+
+Users should be able to select:
+
+* Material
+* Supplier, where the available data supports supplier-specific forecasting
+* Forecast horizon, such as 7, 30, or 60 days, when appropriate for the data frequency
+
+The system should display:
+
+* Latest recorded price.
+* Historical price chart.
+* Forecasted price.
+* Forecast horizon.
+* Historical observations used.
+* Model evaluation metrics.
+* Important data limitations.
+* Forecast uncertainty, if the chosen method supports it.
+
+Example:
+
+Material: Plywood
+
+Latest recorded price: ₹95 per square foot.
+
+Forecast horizon: 30 days.
+
+Forecasted price: Calculated by the trained model.
+
+The forecast must come from an actual model inference, not a hardcoded value.
+
+Do not use random numbers to simulate a working ML model.
+
+Do not claim that the model is accurate without evaluating it.
+
+### MODEL SELECTION
+
+Begin with simple, explainable approaches.
+
+Possible approaches include:
+
+1. Naive forecasting baseline.
+2. Moving-average baseline.
+3. Linear regression, where suitable features and observations are available.
+4. A time-series forecasting method appropriate for the data.
+
+Scikit-learn may be used for regression-based approaches.
+
+Select the final method only after examining the available dataset.
+
+Do not assume that a complex model is necessarily better.
+
+### MODEL EVALUATION
+
+Use chronological evaluation rather than randomly shuffling time-series observations.
+
+Possible metrics:
+
+* MAE: Mean Absolute Error.
+* RMSE: Root Mean Squared Error.
+* MAPE: Mean Absolute Percentage Error, only when appropriate for the data.
+
+Compare the model against a simple baseline.
+
+Prevent future information from leaking into training data.
+
+If the dataset is too small, too sparse, or too synthetic to support meaningful evaluation, explain the limitation instead of claiming reliable real-world forecasting.
+
+### DATA REQUIREMENTS
+
+Price forecasting requires sufficient historical observations.
+
+A few supplier quotations are enough to demonstrate price tracking, but they are not necessarily enough to establish a reliable forecasting model.
+
+The application must be able to distinguish between:
+
+* Sufficient historical data for the chosen method.
+* Insufficient historical data.
+* Missing or inconsistent records.
+* Demonstration data.
+* Verified supplier quotations.
+
+If sufficient data is unavailable, display an appropriate message instead of presenting an unsupported forecast.
+
+## MODULE 7: INTERIOR PROJECT COST CALCULATOR
+
+Purpose:
+
+Estimate material costs for an upcoming interior project.
+
+Inputs:
+
+* Project name.
+* Material.
+* Required quantity.
+* Unit of measurement.
+* Selected supplier or price source.
+* Applicable recorded price.
+
+Calculation:
+
+Estimated material cost = Required quantity × Price per unit.
+
+Example:
+
+Material: Plywood
+
+Quantity: 1,500 square feet.
+
+Recorded price: ₹95 per square foot.
+
+Estimated cost:
+
+1,500 × ₹95 = ₹1,42,500.
+
+If the model forecasts ₹99 per square foot:
+
+Forecast-based cost estimate:
+
+1,500 × ₹99 = ₹1,48,500.
+
+Difference:
+
+₹1,48,500 - ₹1,42,500 = ₹6,000.
+
+These are illustrative figures, not verified market prices or guaranteed future costs.
+
+The interface must label recorded-price estimates and forecast-based estimates separately.
+
+If the model supports uncertainty estimates, show them where appropriate.
+
+The cost calculator should support multiple materials in a project and calculate the total estimated material cost.
+
+Later, the application may incorporate wastage allowances, taxes, transport, and other procurement costs. These are optional extensions rather than initial requirements.
+
+---
+
+# 6. TECHNOLOGY STACK
+
+Use the following stack unless a genuine technical limitation requires a change.
+
+Frontend:
+
+* HTML5
+* CSS3
+* JavaScript
+* Bootstrap
+
+Backend:
+
+* Python
+* Flask
+
+Database:
+
+* MySQL
+
+Data Processing:
+
+* Pandas
+* NumPy
+
+Machine Learning:
+
+* Scikit-learn
+
+Data Visualization:
+
+* Chart.js
+
+Development Environment:
+
+* Antigravity
+
+Version Control:
+
+* Git
+* GitHub
+
+Testing:
+
+* Python unittest or pytest, where appropriate
+* Manual UI testing
+* API testing
+* Database testing
+* Forecasting evaluation
+
+Avoid adding unnecessary frameworks or dependencies.
+
+Keep the initial application straightforward and maintainable.
+
+---
+
+# 7. PROPOSED DATABASE DESIGN
+
+Design a relational database for MaterialIQ.
+
+At minimum, consider these tables:
+
+## TABLE 1: materials
+
+Fields:
+
+* id
+* name
+* category
+* brand
+* specification
+* unit
+* description
+* is_active
+* created_at
+* updated_at
+
+## TABLE 2: suppliers
+
+Fields:
+
+* id
+* name
+* location
+* contact_information, if required
+* notes
+* is_active
+* created_at
+* updated_at
+
+## TABLE 3: price_records
+
+Fields:
+
+* id
+* material_id
+* supplier_id
+* recorded_at
+* price
+* unit
+* currency
+* source_type
+* notes
+* created_at
+
+Relationships:
+
+* One material may have multiple price records.
+* One supplier may provide quotations for multiple materials.
+* Each price record should reference the relevant material.
+* Each price record should reference a supplier when that information is available.
+
+Use foreign keys and appropriate indexes.
+
+Validate prices and units.
+
+Store historical observations instead of replacing them with the latest price.
+
+The schema can be refined after examining the precise requirements.
+
+## OPTIONAL FUTURE TABLES
+
+These may be added later:
+
+* projects
+* project_materials
+* forecasting_runs
+* users
+
+Do not implement unnecessary tables before they are needed.
+
+---
+
+# 8. DATA COLLECTION STRATEGY
+
+The project must not depend on invented market data being presented as real.
+
+Preferred data sources:
+
+1. Historical purchase records or supplier quotations shared with permission by an interior business.
+2. Newly collected quotations from suppliers.
+3. Publicly accessible material-price data, where suitable.
+4. Clearly labeled synthetic data for initial development.
+
+For the first prototype, use synthetic sample records if real data is unavailable.
+
+Include fields that distinguish sample data from verified quotations.
+
+Record the date, unit, material specification, supplier, and source for each observation whenever available.
+
+Ensure that comparisons are made between equivalent material specifications and units.
+
+Do not scrape websites or use external APIs without verifying that access is permitted and that the data is suitable.
+
+Do not fabricate citations, suppliers, market statistics, or historical prices.
+
+Create a repeatable process for importing and validating price records.
+
+---
+
+# 9. USER INTERFACE REQUIREMENTS
+
+Design a professional dashboard for an interior-business audience.
+
+The interface should be:
+
+* Clean.
+* Modern.
+* Responsive.
+* Easy to navigate.
+* Appropriate for a business application.
+* Consistent across pages.
+* Clear about data quality and forecast limitations.
+
+Proposed navigation:
+
+1. Dashboard
+2. Materials
+3. Suppliers
+4. Price Records
+5. Price Analytics
+6. Price Forecasting
+7. Cost Calculator
+8. Settings or About
+
+The dashboard should include:
+
+* Summary cards.
+* Recent price records.
+* Material price charts.
+* Supplier comparisons.
+* Forecast summaries.
+* Links to key actions.
+
+Use Chart.js for interactive graphs.
+
+Use Bootstrap for layout and responsive components.
+
+Ensure that forms include validation and useful error messages.
+
+Use realistic-looking but clearly labeled demonstration data.
+
+Avoid decorative features that interfere with the primary business workflows.
+
+Do not add login, payment gateways, external supplier integrations, or other advanced functionality unless specifically required later.
+
+---
+
+# 10. APPLICATION ARCHITECTURE
+
+Proposed workflow:
+
+User
+|
+v
+HTML / CSS / JavaScript Frontend
+|
+v
+Flask Application
+|
++--------------------------+
+|             |            |
+v             v            v
+Materials     Price       Cost Calculator
+Management    Records
+|             |
++-------------+
+|
+v
+MySQL Database
+|
+v
+Data Processing
+|
+v
+Historical Price Analysis
+|
+v
+Forecasting Pipeline
+|
+v
+Model Evaluation and Predictions
+|
+v
+Flask API Responses
+|
+v
+Chart.js Visualizations
+|
+v
+Business Decisions
+
+The backend should validate requests and perform calculations.
+
+The database should remain the authoritative source for recorded prices.
+
+Forecasting logic should be separated from Flask route handlers so that it can be tested independently.
+
+The frontend must not fabricate forecast values or assume that every material has sufficient data.
+
+---
+
+# 11. INITIAL PROJECT STRUCTURE
+
+Use a simple, maintainable project structure similar to:
+
+MaterialIQ/
+|
+|-- app.py
+|-- config.py
+|-- requirements.txt
+|-- .env.example
+|-- README.md
+|
+|-- data/
+|   |-- sample_materials.csv
+|   |-- sample_suppliers.csv
+|   |-- sample_price_records.csv
+|
+|-- database/
+|   |-- schema.sql
+|
+|-- services/
+|   |-- material_service.py
+|   |-- price_service.py
+|   |-- analytics_service.py
+|   |-- forecasting_service.py
+|   |-- cost_service.py
+|
+|-- models/
+|   |-- forecasting_model.py
+|
+|-- templates/
+|   |-- base.html
+|   |-- dashboard.html
+|   |-- materials.html
+|   |-- suppliers.html
+|   |-- price_records.html
+|   |-- analytics.html
+|   |-- forecasting.html
+|   |-- cost_calculator.html
+|
+|-- static/
+|   |-- css/
+|   |   |-- style.css
+|   |
+|   |-- js/
+|       |-- dashboard.js
+|       |-- analytics.js
+|       |-- forecasting.js
+|
+|-- tests/
+|   |-- test_services.py
+|   |-- test_routes.py
+
+This is a proposed structure, not a requirement to create every file immediately.
+
+Begin with the smallest structure that supports the current milestone.
+
+Do not create empty modules simply to make the directory tree look complete.
+
+---
+
+# 12. DEVELOPMENT RULES
+
+Follow these rules throughout the project.
+
+1. Inspect the existing workspace before modifying files.
+2. Do not delete or overwrite existing user files without authorization.
+3. Do not generate the entire application in one unreviewed operation.
+4. Work incrementally, one milestone at a time.
+5. Explain the implementation plan before substantial changes.
+6. Prefer simple, maintainable code.
+7. Separate business logic from route handlers and presentation.
+8. Validate user input.
+9. Handle database errors and missing data.
+10. Keep credentials out of source code.
+11. Use environment variables for configuration.
+12. Provide an appropriate .env.example without real secrets.
+13. Do not hardcode API keys or database passwords.
+14. Do not claim that tests passed unless they were executed.
+15. Do not claim that features work unless they have been verified.
+16. Do not fabricate price records or model evaluation results.
+17. Document setup and execution instructions.
+18. Use Git checkpoints when practical.
+19. Test each module before integrating the next.
+20. Preserve working functionality while extending the project.
+
+If a dependency is missing, explain why it is required before introducing unnecessary alternatives.
+
+---
+
+# 13. REPORT REQUIREMENTS
+
+The first project report is due on 15 October 2026.
+
+Prepare the material needed for the report, following the college's prescribed format if one is available.
+
+Potential sections:
+
+1. Title page.
+2. Abstract.
+3. Introduction.
+4. Problem statement.
+5. Objectives.
+6. Existing system.
+7. Limitations of the existing system.
+8. Proposed system.
+9. Scope.
+10. Tools and technologies.
+11. System architecture.
+12. Proposed modules.
+13. Dataset and methodology.
+14. Expected outcomes.
+15. Conclusion.
+
+If the college provides a specific template, prioritize it over this suggested outline.
+
+Use accurate language.
+
+For example:
+
+Correct:
+"The proposed system will use machine learning to forecast material prices based on available historical observations."
+
+Incorrect if not implemented:
+"The system accurately predicts future material prices and has reduced business costs."
+
+Clearly label illustrative figures and prototype screenshots.
+
+Do not claim actual business savings without evidence.
+
+---
+
+# 14. ACCEPTANCE CRITERIA FOR STAGE 1
+
+Stage 1 is complete when:
+
+1. The project title is finalized.
+2. The business problem is clearly documented.
+3. The objectives are defined.
+4. The target users are identified.
+5. The proposed features are documented.
+6. The technology stack is selected.
+7. The system architecture is documented.
+8. The initial database design is prepared.
+9. The dataset strategy is documented.
+10. The report content is ready for review.
+11. If time permits, an initial dashboard prototype is available.
+12. The remaining implementation tasks are organized into milestones.
+
+A trained ML model is not a prerequisite for completing the planning stage.
+
+---
+
+# 15. YOUR FIRST TASK AS SPIDY
+
+Do not immediately start coding.
+
+First, perform the following tasks:
+
+TASK 1:
+Inspect the currently open project workspace and identify whether it contains existing files or code relevant to MaterialIQ.
+
+TASK 2:
+Summarize the current project state. Do not assume that any files or features already exist.
+
+TASK 3:
+Identify the requirements for the first report due on 15 October 2026.
+
+TASK 4:
+Prepare a concise Stage 1 implementation plan with:
+
+* Required files.
+* Required diagrams.
+* Proposed database design.
+* Proposed dashboard screens.
+* Documentation tasks.
+* Estimated implementation order.
+* Dependencies or blockers.
+
+TASK 5:
+Identify any important information that is still missing, especially:
+
+* College report template.
+* Availability of real supplier quotations.
+* Current workspace state.
+
+TASK 6:
+Recommend the smallest useful implementation that can be completed before the deadline.
+
+TASK 7:
+Present the plan for review before making substantial file changes.
+
+Do not build the full application yet.
+
+Wait for approval before implementing the proposed changes.
+
+The immediate goal is to prepare a clear, credible first milestone and a solid foundation for the complete MaterialIQ application.

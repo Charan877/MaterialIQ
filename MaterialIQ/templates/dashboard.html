@@ -1,0 +1,478 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- 1. Sophisticated 3D-Inspired Welcome Hero Section -->
+<div class="hero-3d-section mb-4 p-4 p-lg-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-6">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill" style="background: rgba(184, 147, 85, 0.12); border: 1px solid rgba(184, 147, 85, 0.3);">
+          <i class="bi bi-stars" style="color: var(--brass-gold);"></i>
+          <span class="small fw-semibold" style="color: var(--brass-gold); font-size: 0.76rem; letter-spacing: 0.04em;">
+            Interior Procurement Dashboard
+          </span>
+        </div>
+        <span class="badge bg-white text-dark border shadow-sm px-2 py-1 small d-inline-flex align-items-center gap-1">
+          <i class="bi bi-gem" style="color: var(--forest-green);"></i>
+          <span>{{ business_profile.name if business_profile else 'Marva Granites & Marbles' }}</span>
+        </span>
+      </div>
+
+      <h1 class="display-6 fw-bold mb-3" style="color: var(--text-heading); letter-spacing: -0.03em; line-height: 1.15;">
+        Intelligent Procurement for Granites, Marbles & Interiors
+      </h1>
+      
+      <p class="lead text-secondary mb-4" style="font-size: 1.05rem; line-height: 1.55;">
+        Track prices, compare natural stone & interior fitout suppliers, and plan project material costs with accurate historical intelligence.
+      </p>
+
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{{ url_for('prices.new') }}" class="btn btn-primary-custom px-4 py-2">
+          <i class="bi bi-tag me-1"></i>Track Material Prices
+        </a>
+        <a href="{{ url_for('calculator.new') }}" class="btn btn-outline-secondary px-4 py-2">
+          <i class="bi bi-calculator me-1"></i>Create Project Estimate
+        </a>
+      </div>
+    </div>
+
+    <!-- 3D Interactive Materials Swatch Composition -->
+    <div class="col-lg-6">
+      <div class="position-relative">
+        <div id="hero3dContainer" title="Interactive 3D Material Showroom - Move your mouse to explore materials">
+          <!-- Three.js Canvas mounts here; fallback message below if unsupported -->
+          <noscript>
+            <div class="p-4 text-center text-muted">
+              Interactive 3D Material Studio
+            </div>
+          </noscript>
+        </div>
+        <div class="d-flex justify-content-between align-items-center px-3 py-1 bg-white bg-opacity-75 rounded-pill position-absolute bottom-0 start-50 translate-middle-x mb-2 border shadow-sm" style="font-size: 0.72rem; color: var(--text-muted); backdrop-filter: blur(8px);">
+          <span><i class="bi bi-cursor-fill me-1" style="color: var(--brass-gold);"></i>Interactive 3D Studio &bull; Move cursor to tilt materials</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Streamlined Key Information (Only the most useful KPI Cards) -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card-metric card-3d-interactive">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="metric-title">Materials Tracked</div>
+          <div class="metric-value">{{ total_materials }}</div>
+          <div class="mt-2">
+            <a href="{{ url_for('materials.index') }}" class="text-decoration-none small fw-semibold" style="color: var(--forest-green);">
+              Explore Catalog <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+        <div class="metric-icon-box metric-icon-forest">
+          <i class="bi bi-box-seam"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card-metric card-3d-interactive">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="metric-title">Available Suppliers</div>
+          <div class="metric-value">{{ total_suppliers }}</div>
+          <div class="mt-2">
+            <a href="{{ url_for('suppliers.index') }}" class="text-decoration-none small fw-semibold" style="color: var(--brass-gold);">
+              View Directory <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+        <div class="metric-icon-box metric-icon-brass">
+          <i class="bi bi-buildings"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card-metric card-3d-interactive">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="metric-title">Historical Quotations</div>
+          <div class="metric-value" style="color: var(--text-heading);">{{ total_prices }}</div>
+          <div class="mt-2">
+            <span class="badge badge-increase">
+              <i class="bi bi-arrow-up-right me-1"></i>{{ increased_materials|length }} rising rates
+            </span>
+          </div>
+        </div>
+        <div class="metric-icon-box metric-icon-terracotta">
+          <i class="bi bi-tag"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card-metric card-3d-interactive">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="metric-title">Current Project Estimate</div>
+          {% if latest_estimate %}
+            <div class="metric-value fs-4" style="color: var(--forest-green);">
+              {{ latest_estimate.total_cost|currency }}
+            </div>
+            <div class="mt-2 small text-truncate" style="max-width: 170px;">
+              <a href="{{ url_for('calculator.view', id=latest_estimate.id) }}" class="text-decoration-none fw-semibold text-dark">
+                {{ latest_estimate.project_name }} <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+          {% else %}
+            <div class="metric-value fs-4 text-muted">-</div>
+            <div class="mt-2">
+              <a href="{{ url_for('calculator.new') }}" class="text-decoration-none small fw-semibold text-primary">
+                + Create Estimate
+              </a>
+            </div>
+          {% endif %}
+        </div>
+        <div class="metric-icon-box metric-icon-slate">
+          <i class="bi bi-calculator"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Visual Material Categories Swatch Row -->
+<div class="mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0 fs-6 text-dark">Explore Materials by Trade Category</h5>
+    <a href="{{ url_for('materials.index') }}" class="text-decoration-none small fw-semibold" style="color: var(--brass-gold);">
+      View Full Catalog <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-6 col-md-3 col-xl-3">
+      <a href="{{ url_for('materials.index', category='Granite') }}" class="text-decoration-none">
+        <div class="card card-3d-interactive p-2 text-center h-100">
+          <div class="material-swatch-box texture-granite rounded mb-2" style="height: 70px;"></div>
+          <span class="small fw-bold text-dark d-block">Granite</span>
+          <span class="text-muted" style="font-size: 0.72rem;">Black Galaxy & Tan Brown</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-md-3 col-xl-3">
+      <a href="{{ url_for('materials.index', category='Marble') }}" class="text-decoration-none">
+        <div class="card card-3d-interactive p-2 text-center h-100">
+          <div class="material-swatch-box texture-marble rounded mb-2" style="height: 70px;"></div>
+          <span class="small fw-bold text-dark d-block">Marble</span>
+          <span class="text-muted" style="font-size: 0.72rem;">Makrana & Calacatta</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-md-3 col-xl-3">
+      <a href="{{ url_for('materials.index', category='Plywood') }}" class="text-decoration-none">
+        <div class="card card-3d-interactive p-2 text-center h-100">
+          <div class="material-swatch-box texture-plywood rounded mb-2" style="height: 70px;"></div>
+          <span class="small fw-bold text-dark d-block">Plywood</span>
+          <span class="text-muted" style="font-size: 0.72rem;">MR & BWP Grades</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-md-3 col-xl-3">
+      <a href="{{ url_for('materials.index', category='Laminates') }}" class="text-decoration-none">
+        <div class="card card-3d-interactive p-2 text-center h-100">
+          <div class="material-swatch-box texture-laminates rounded mb-2" style="height: 70px;"></div>
+          <span class="small fw-bold text-dark d-block">Laminates</span>
+          <span class="text-muted" style="font-size: 0.72rem;">1mm Suede & Gloss</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-md-3 col-xl-3">
+      <a href="{{ url_for('materials.index', category='Tiles') }}" class="text-decoration-none">
+        <div class="card card-3d-interactive p-2 text-center h-100">
+          <div class="material-swatch-box texture-tiles rounded mb-2" style="height: 70px;"></div>
+          <span class="small fw-bold text-dark d-block">Tiles</span>
+          <span class="text-muted" style="font-size: 0.72rem;">Vitrified & Ceramic</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-md-3 col-xl-3">
+      <a href="{{ url_for('materials.index', category='Hardware') }}" class="text-decoration-none">
+        <div class="card card-3d-interactive p-2 text-center h-100">
+          <div class="material-swatch-box texture-hardware rounded mb-2" style="height: 70px;"></div>
+          <span class="small fw-bold text-dark d-block">Hardware</span>
+          <span class="text-muted" style="font-size: 0.72rem;">Hinges & Channels</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-md-3 col-xl-3">
+      <a href="{{ url_for('materials.index', category='Paints & Finishes') }}" class="text-decoration-none">
+        <div class="card card-3d-interactive p-2 text-center h-100">
+          <div class="material-swatch-box texture-paints-finishes rounded mb-2" style="height: 70px;"></div>
+          <span class="small fw-bold text-dark d-block">Paints</span>
+          <span class="text-muted" style="font-size: 0.72rem;">Emulsion & Primers</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-md-3 col-xl-3">
+      <a href="{{ url_for('materials.index', category='MDF Boards') }}" class="text-decoration-none">
+        <div class="card card-3d-interactive p-2 text-center h-100">
+          <div class="material-swatch-box texture-mdf-boards rounded mb-2" style="height: 70px;"></div>
+          <span class="small fw-bold text-dark d-block">MDF & HDF</span>
+          <span class="text-muted" style="font-size: 0.72rem;">Prelam & Exterior</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Visual Insights: Price Trends & Category Breakdown -->
+<div class="row g-3 mb-4">
+  <!-- Interactive Trend Line Chart -->
+  <div class="col-lg-8">
+    <div class="card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+          <h5 class="fw-bold mb-0 fs-6 text-dark">Historical Price Movement</h5>
+          <small class="text-muted">Average recorded rates over time for major interior materials</small>
+        </div>
+        <a href="{{ url_for('analytics.index') }}" class="btn btn-sm btn-outline-secondary">
+          Detailed Analytics <i class="bi bi-chevron-right ms-1"></i>
+        </a>
+      </div>
+      <div style="position: relative; height: 300px;">
+        <canvas id="dashboardTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Distribution Doughnut -->
+  <div class="col-lg-4">
+    <div class="card p-4 h-100">
+      <div class="mb-3 pb-2 border-bottom">
+        <h5 class="fw-bold mb-0 fs-6 text-dark">Catalog by Category</h5>
+        <small class="text-muted">Distribution of materials across trade categories</small>
+      </div>
+      <div style="position: relative; height: 260px;">
+        <canvas id="categoryChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. Progressive Disclosure: Recent Price Movements & Latest Quotations -->
+<div class="row g-3">
+  <!-- Materials with Price Increases -->
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <div>
+          <h6 class="fw-bold mb-0" style="color: var(--terracotta-danger);">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>Materials with Recent Price Increases
+          </h6>
+          <small class="text-muted">Compared against prior recorded quotation</small>
+        </div>
+        <span class="badge badge-increase">{{ increased_materials|length }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0" style="font-size: 0.86rem;">
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>Category</th>
+              <th>Prior Price</th>
+              <th>Latest Price</th>
+              <th>Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in increased_materials %}
+            <tr>
+              <td>
+                <a href="{{ url_for('materials.view', id=item.id) }}" class="fw-semibold text-dark text-decoration-none">
+                  {{ item.name }}
+                </a>
+              </td>
+              <td><span class="badge badge-neutral">{{ item.category }}</span></td>
+              <td class="text-muted">{{ item.prev_price|currency }}/{{ item.unit }}</td>
+              <td class="fw-bold text-dark">{{ item.latest_price|currency }}/{{ item.unit }}</td>
+              <td>
+                <span class="badge badge-increase">
+                  +{{ item.diff|currency }} ({{ item.pct_change|pct }})
+                </span>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">No recorded price increases at this time.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Latest Price Quotations -->
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <div>
+          <h6 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-clock-history me-1" style="color: var(--brass-gold);"></i>Latest Historical Quotations
+          </h6>
+          <small class="text-muted">Most recent supplier entries &bull; Historical Quotations Log</small>
+        </div>
+        <a href="{{ url_for('prices.index') }}" class="btn btn-sm btn-link text-decoration-none p-0 fw-semibold" style="color: var(--brass-gold);">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0" style="font-size: 0.86rem;">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Material</th>
+              <th>Supplier</th>
+              <th>Price</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in recent_prices %}
+            <tr>
+              <td class="text-muted small">{{ rec.recorded_date }}</td>
+              <td>
+                <a href="{{ url_for('materials.view', id=rec.material_id) }}" class="fw-semibold text-dark text-decoration-none">
+                  {{ rec.material_name }}
+                </a>
+              </td>
+              <td>
+                <span class="small text-truncate d-inline-block" style="max-width: 135px;" title="{{ rec.supplier_name }}">
+                  {{ rec.supplier_name or 'Direct Supplier' }}
+                </span>
+              </td>
+              <td class="fw-bold text-dark">{{ rec.price|currency }}/{{ rec.unit }}</td>
+              <td>
+                <span class="badge bg-light text-secondary border small">{{ rec.source_type }}</span>
+                {% if rec.is_sample %}
+                  <span class="badge badge-sample" title="Synthetic sample data for testing">Sample</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">No price records available.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 1. Fetch trend data for top materials
+  fetch('{{ url_for("dashboard.dashboard_trend_api") }}')
+    .then(res => res.json())
+    .then(data => {
+      const ctx = document.getElementById('dashboardTrendChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          datasets: data.datasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false,
+          },
+          scales: {
+            x: {
+              type: 'category',
+              grid: { display: false },
+              ticks: { font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 } }
+            },
+            y: {
+              beginAtZero: false,
+              grid: { color: '#f0ede6' },
+              ticks: {
+                callback: function(val) { return '₹' + val; },
+                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
+              }
+            }
+          },
+          plugins: {
+            legend: { 
+              position: 'bottom',
+              labels: { 
+                boxWidth: 12, 
+                padding: 15,
+                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: 600 } 
+              }
+            },
+            tooltip: {
+              backgroundColor: '#181c24',
+              padding: 10,
+              titleFont: { size: 12 },
+              bodyFont: { size: 12 }
+            }
+          }
+        }
+      });
+    });
+
+  // 2. Category Doughnut Chart
+  const catCtx = document.getElementById('categoryChart').getContext('2d');
+  const catLabels = [{% for c in category_data %}"{{ c.category }}",{% endfor %}];
+  const catCounts = [{% for c in category_data %}{{ c.count }},{% endfor %}];
+
+  new Chart(catCtx, {
+    type: 'doughnut',
+    data: {
+      labels: catLabels,
+      datasets: [{
+        data: catCounts,
+        backgroundColor: [
+          '#1b4931', '#96723c', '#2c3e50', '#b89355',
+          '#4a6572', '#246543', '#8c7851', '#34495e'
+        ],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { 
+          position: 'right', 
+          labels: { 
+            boxWidth: 10, 
+            padding: 8,
+            font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 } 
+          } 
+        }
+      }
+    }
+  });
+});
+</script>
+{% endblock %}

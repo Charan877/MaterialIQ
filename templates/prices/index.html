@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Material Price Tracking{% endblock %}
+
+{% block breadcrumb %}Material Price Tracking{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <h2 class="h3 fw-bold mb-1" style="color: var(--text-heading); letter-spacing: -0.02em;">Material Price Tracking</h2>
+    <p class="text-muted small mb-0">Record and preserve dated supplier quotations over time without overwriting history.</p>
+  </div>
+  <div>
+    <a href="{{ url_for('prices.new') }}" class="btn btn-primary-custom">
+      <i class="bi bi-plus-lg me-1"></i>Record New Quotation
+    </a>
+  </div>
+</div>
+
+<!-- Filters Card -->
+<div class="card p-3 mb-4 shadow-sm">
+  <form method="GET" action="{{ url_for('prices.index') }}" class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small text-muted mb-1">Filter by Material</label>
+      <select name="material_id" class="form-select form-select-sm">
+        <option value="">All Materials</option>
+        {% for m in materials %}
+          <option value="{{ m.id }}" {% if selected_material_id == m.id %}selected{% endif %}>{{ m.name }} ({{ m.unit }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label small text-muted mb-1">Filter by Supplier</label>
+      <select name="supplier_id" class="form-select form-select-sm">
+        <option value="">All Suppliers</option>
+        {% for s in suppliers %}
+          <option value="{{ s.id }}" {% if selected_supplier_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small text-muted mb-1">Source Type</label>
+      <select name="source_type" class="form-select form-select-sm">
+        <option value="">All Sources</option>
+        {% for st in source_types %}
+          <option value="{{ st }}" {% if selected_source == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small text-muted mb-1">From Date</label>
+      <input type="date" name="from_date" class="form-control form-control-sm font-mono" value="{{ from_date }}">
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small text-muted mb-1">To Date</label>
+      <input type="date" name="to_date" class="form-control form-control-sm font-mono" value="{{ to_date }}">
+    </div>
+
+    <div class="col-12 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-3 pt-2 border-top">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="small text-muted fw-semibold">Data Origin:</span>
+        <div class="btn-group btn-group-sm" role="group">
+          <input type="radio" class="btn-check" name="data_type" id="dt_all" value="" {% if not data_type %}checked{% endif %}>
+          <label class="btn btn-outline-secondary" for="dt_all">All Records</label>
+
+          <input type="radio" class="btn-check" name="data_type" id="dt_indicative" value="indicative" {% if data_type == 'indicative' %}checked{% endif %}>
+          <label class="btn btn-outline-secondary" for="dt_indicative">Indicative (Trade)</label>
+
+          <input type="radio" class="btn-check" name="data_type" id="dt_verified" value="verified" {% if data_type == 'verified' %}checked{% endif %}>
+          <label class="btn btn-outline-secondary" for="dt_verified">Verified Quotes</label>
+
+          <input type="radio" class="btn-check" name="data_type" id="dt_sample" value="sample" {% if data_type == 'sample' %}checked{% endif %}>
+          <label class="btn btn-outline-secondary" for="dt_sample">Sample Data</label>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-dark">Apply Filters</button>
+        {% if selected_material_id or selected_supplier_id or selected_source or from_date or to_date or data_type %}
+          <a href="{{ url_for('prices.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Price Records Table -->
+<div class="card saas-table-container">
+  <div class="card-header border-bottom py-3 d-flex justify-content-between align-items-center">
+    <span class="fw-bold fs-6" style="color: var(--text-heading);">Preserved Price History ({{ records|length }} records)</span>
+    <span class="text-muted small">Historical entries remain intact when newer quotes arrive</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="saas-table mb-0">
+      <thead>
+        <tr>
+          <th>Quotation Date</th>
+          <th>Material</th>
+          <th>Supplier</th>
+          <th class="text-end">Price per Unit</th>
+          <th>Source</th>
+          <th>Notes</th>
+          <th>Data Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in records %}
+        <tr>
+          <td class="fw-medium font-mono" style="color: var(--text-heading);">{{ rec.recorded_date }}</td>
+          <td>
+            <a href="{{ url_for('materials.view', id=rec.material_id) }}" class="fw-bold text-decoration-none" style="color: var(--text-heading);">
+              {{ rec.material_name }}
+            </a>
+            <div class="small text-muted">{{ rec.material_category }}</div>
+          </td>
+          <td>
+            {% if rec.supplier_name %}
+              <a href="{{ url_for('suppliers.view', id=rec.supplier_id) }}" class="text-decoration-none fw-semibold" style="color: var(--text-heading);">
+                {{ rec.supplier_name }}
+              </a>
+              <div class="small text-muted">{{ rec.supplier_location or '' }}</div>
+            {% else %}
+              <span class="text-muted">Unspecified Supplier</span>
+            {% endif %}
+          </td>
+          <td class="text-end fw-bold fs-6 font-mono" style="color: var(--text-heading);">
+            {{ rec.price|currency }} <small class="text-muted fw-normal">/{{ rec.unit }}</small>
+          </td>
+          <td>
+            {% if rec.source_url %}
+              <a href="{{ rec.source_url }}" target="_blank" rel="noopener noreferrer" class="badge bg-light text-secondary border text-decoration-none">
+                {{ rec.source_type }} <i class="bi bi-box-arrow-up-right ms-1" style="font-size: 0.65rem;"></i>
+              </a>
+              {% if rec.source_name %}
+                <div class="small text-muted font-mono" style="font-size: 0.7rem;">{{ rec.source_name }}</div>
+              {% endif %}
+            {% else %}
+              <span class="badge bg-light text-secondary border">{{ rec.source_type }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <small class="text-muted d-inline-block text-truncate" style="max-width: 180px;" title="{{ rec.notes or '' }}{% if rec.conditions %} (Terms: {{ rec.conditions }}){% endif %}">
+              {{ rec.notes or '-' }}
+              {% if rec.conditions %}
+                <span class="d-block text-secondary" style="font-size: 0.72rem;"><i class="bi bi-info-circle me-1"></i>{{ rec.conditions }}</span>
+              {% endif %}
+            </small>
+          </td>
+          <td>
+            {% if rec.data_origin == 'indicative' or rec.source_type == 'Public Indicative Price' %}
+              <span class="badge font-mono badge-gold" title="Public indicative trade price sourced from regional dealer price lists and portals">Public Indicative</span>
+            {% elif not rec.is_sample %}
+              <span class="badge badge-verified font-mono" title="User entered verified quotation">Verified Quote</span>
+            {% else %}
+              <span class="badge badge-sample font-mono" title="Simulated sample quotation for demonstration">Sample Data</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <div class="btn-group btn-group-sm">
+              <a href="{{ url_for('prices.edit', id=rec.id) }}" class="btn btn-outline-secondary" title="Edit">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form action="{{ url_for('prices.delete', id=rec.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this price record?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center py-5 text-muted">
+            <i class="bi bi-tag fs-2 d-block mb-2 text-muted"></i>
+            No price records match the selected filters.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

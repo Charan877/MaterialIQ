@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="36" height="36" fill="none">
+  <defs>
+    <linearGradient id="foldGreen1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="foldGreen2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="foldGold1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="foldGold2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <linearGradient id="foldDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064E3B"/>
+      <stop offset="100%" stop-color="#022C22"/>
+    </linearGradient>
+  </defs>
+  <!-- Geometric Folded Origami M -->
+  <polygon points="5,34 5,14 13,6 13,26" fill="url(#foldGreen1)"/>
+  <polygon points="13,26 13,6 20,18 20,32" fill="url(#foldGold1)"/>
+  <polygon points="20,18 20,32 27,26 27,6" fill="url(#foldGold2)"/>
+  <polygon points="27,6 35,14 35,34 27,26" fill="url(#foldGreen2)"/>
+  <polygon points="13,6 20,14 27,6 20,9" fill="url(#foldDark)" opacity="0.75"/>
+</svg>

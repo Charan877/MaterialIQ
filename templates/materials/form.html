@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action }} Material{% endblock %}
+
+{% block breadcrumb %}{{ action }} Material{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header border-bottom py-3">
+        <h5 class="fw-bold mb-0" style="color: var(--text-heading);">
+          <i class="bi bi-box-seam me-2" style="color: var(--forest-green-light);"></i>{{ action }} Material
+        </h5>
+        <small class="text-muted">Enter material catalog specifications for interior procurement tracking.</small>
+      </div>
+
+      <div class="card-body p-4">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">Material Name <span class="text-danger">*</span></label>
+              <input type="text" name="name" class="form-control" placeholder="e.g. Commercial Plywood 18mm MR Grade" value="{{ material.name or '' }}" required>
+              <div class="form-text small text-muted">Include thickness, grade, or key specification in the title.</div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Brand / Manufacturer</label>
+              <input type="text" name="brand" class="form-control" placeholder="e.g. CenturyPly, Greenply, Merino" value="{{ material.brand or '' }}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Category <span class="text-danger">*</span></label>
+              <select name="category" class="form-select" required>
+                <option value="">Select Category</option>
+                {% for cat in categories %}
+                  <option value="{{ cat }}" {% if material.category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Standard Unit of Measurement <span class="text-danger">*</span></label>
+              <select name="unit" class="form-select" required>
+                <option value="">Select Unit</option>
+                {% for u in units %}
+                  <option value="{{ u }}" {% if material.unit == u %}selected{% endif %}>{{ u }}</option>
+                {% endfor %}
+              </select>
+              <div class="form-text small text-muted">Consistent unit for price comparisons across quotations.</div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Variety / Technical Specifications</label>
+              <input type="text" name="specification" class="form-control" placeholder="e.g. South Indian Black Galaxy, Gurjan BWP Core, or IS 303 MR" value="{{ material.specification or '' }}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Surface Finish</label>
+              <input type="text" name="finish" class="form-control" placeholder="e.g. Mirror Polished, Flamed / Leather, Honed Satin, Suede" value="{{ material.finish or '' }}">
+              <div class="form-text small text-muted">Particularly relevant for Granite, Marble, and Decorative Laminates.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Slab / Sheet Dimensions</label>
+              <input type="text" name="dimensions" class="form-control" placeholder="e.g. Gang-saw slab (10x6 ft), Cutter slab (8x3 ft), 8x4 ft sheet" value="{{ material.dimensions or '' }}">
+              <div class="form-text small text-muted">Standard stone slab dimension or sheet size.</div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Description &amp; Application Notes</label>
+              <textarea name="description" rows="3" class="form-control" placeholder="Describe typical interior and stone use cases (e.g. Recommended for kitchen countertops, island waterfall edges, bathroom vanity fascias)...">{{ material.description or '' }}</textarea>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+            <a href="{{ url_for('materials.index') }}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left me-1"></i>Cancel
+            </a>
+            <button type="submit" class="btn btn-primary-custom">
+              <i class="bi bi-check-lg me-1"></i>Save Material
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Suppliers Directory{% endblock %}
+
+{% block breadcrumb %}Suppliers Directory{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <h2 class="h3 fw-bold mb-1" style="color: var(--text-heading); letter-spacing: -0.02em;">Suppliers Directory</h2>
+    <p class="text-muted small mb-0">Authorized timber depots, stone quarries, hardware stockists, and surface finish dealers.</p>
+  </div>
+  <div>
+    <a href="{{ url_for('suppliers.new') }}" class="btn btn-primary-custom">
+      <i class="bi bi-plus-lg me-1"></i>Add Supplier
+    </a>
+  </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="card p-3 mb-4 shadow-sm">
+  <form method="GET" action="{{ url_for('suppliers.index') }}" class="row g-2 align-items-center">
+    <div class="col-md-6">
+      <div class="input-group">
+        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+        <input type="text" name="search" class="form-control border-start-0 ps-0" placeholder="Search by name, location, contact, or trade type..." value="{{ search }}">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <select name="origin" class="form-select" onchange="this.form.submit()">
+        <option value="" {% if not selected_origin %}selected{% endif %}>All Suppliers (14)</option>
+        <option value="real" {% if selected_origin == 'real' %}selected{% endif %}>Verified Regional Trade Hubs</option>
+        <option value="sample" {% if selected_origin == 'sample' %}selected{% endif %}>Demonstration Partners</option>
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-dark w-100">Search</button>
+      {% if search or selected_origin %}
+        <a href="{{ url_for('suppliers.index') }}" class="btn btn-outline-secondary">Reset</a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<!-- Suppliers Grid -->
+<div class="row g-3">
+  {% for sup in suppliers %}
+  <div class="col-md-6 col-xl-4">
+    <div class="card h-100 p-4 shadow-sm d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <h5 class="fw-bold mb-0 fs-6">
+          <a href="{{ url_for('suppliers.view', id=sup.id) }}" class="text-decoration-none" style="color: var(--text-heading);">
+            {{ sup.name }}
+          </a>
+        </h5>
+        {% if sup.data_origin == 'real' %}
+          <span class="badge" style="background: rgba(16, 185, 129, 0.12); color: var(--forest-green-light); border: 1px solid rgba(16, 185, 129, 0.25); font-family: var(--font-mono); font-size: 0.7rem; white-space: nowrap;">
+            <i class="bi bi-patch-check-fill me-1"></i>Verified Hub
+          </span>
+        {% else %}
+          <span class="badge badge-sample font-mono" style="font-size: 0.7rem; white-space: nowrap;">
+            Demo Partner
+          </span>
+        {% endif %}
+      </div>
+
+      {% if sup.supplier_type %}
+      <div class="small fw-medium mb-1" style="color: var(--forest-green-light);">
+        <i class="bi bi-building me-1"></i>{{ sup.supplier_type }}
+      </div>
+      {% endif %}
+
+      <div class="text-muted small mb-3">
+        <i class="bi bi-geo-alt me-1" style="color: var(--brass-gold-light);"></i>{{ sup.address or sup.location or 'Location not specified' }}
+      </div>
+
+      <div class="p-3 rounded-3 mb-3 small" style="background-color: var(--bg-subtle);">
+        <div class="d-flex justify-content-between mb-1">
+          <span class="text-muted">Contact:</span>
+          <span class="fw-semibold" style="color: var(--text-heading);">{{ sup.contact_person or '-' }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-1">
+          <span class="text-muted">Phone:</span>
+          <span class="font-mono" style="color: var(--text-heading);">{{ sup.phone or '-' }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-1">
+          <span class="text-muted">Email:</span>
+          <span class="text-truncate ms-2" style="max-width: 170px; color: var(--text-heading);">{{ sup.email or '-' }}</span>
+        </div>
+        {% if sup.website %}
+        <div class="d-flex justify-content-between pt-1 border-top mt-1">
+          <span class="text-muted">Website:</span>
+          <a href="{{ sup.website }}" target="_blank" rel="noopener noreferrer" class="text-truncate ms-2 text-decoration-none d-inline-flex align-items-center gap-1" style="max-width: 170px; color: var(--forest-green-light); font-weight: 500;">
+            {{ sup.website.replace('https://', '').replace('http://', '').replace('www.', '').rstrip('/') }}
+            <i class="bi bi-box-arrow-up-right" style="font-size: 0.65rem;"></i>
+          </a>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+        <div class="d-flex gap-2">
+          <span class="badge font-mono" style="background: var(--forest-green-soft); color: var(--forest-green); border: 1px solid var(--forest-green-border);">
+            {{ sup.quote_count }} quotations
+          </span>
+          <span class="badge bg-light text-secondary border font-mono">{{ sup.materials_supplied_count }} materials</span>
+        </div>
+        <div class="btn-group btn-group-sm">
+          <a href="{{ url_for('suppliers.view', id=sup.id) }}" class="btn btn-outline-secondary" title="View Quotes">
+            <i class="bi bi-eye"></i>
+          </a>
+          <a href="{{ url_for('suppliers.edit', id=sup.id) }}" class="btn btn-outline-secondary" title="Edit">
+            <i class="bi bi-pencil"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-12">
+    <div class="card p-5 text-center">
+      <i class="bi bi-building-slash fs-1 text-muted mb-2"></i>
+      <h6 class="text-muted">No suppliers found.</h6>
+      <p class="text-muted small">Try a different search term or add a new supplier.</p>
+      <div>
+        <a href="{{ url_for('suppliers.new') }}" class="btn btn-primary-custom btn-sm">Add First Supplier</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

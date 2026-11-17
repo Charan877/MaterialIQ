@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action }} Supplier{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white border-bottom py-3">
+        <h5 class="fw-bold mb-0" style="color: var(--text-heading);">
+          <i class="bi bi-buildings me-2" style="color: var(--brass-gold);"></i>{{ action }} Supplier
+        </h5>
+        <small class="text-muted">Enter vendor and depot information for quotation comparison.</small>
+      </div>
+
+      <div class="card-body p-4">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Supplier / Business Name <span class="text-danger">*</span></label>
+              <input type="text" name="name" class="form-control" placeholder="e.g. TimberCraft Materials & Ply Depot" value="{{ supplier.name or '' }}" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Contact Person</label>
+              <input type="text" name="contact_person" class="form-control" placeholder="e.g. Vikram Patel" value="{{ supplier.contact_person or '' }}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Phone Number</label>
+              <input type="text" name="phone" class="form-control" placeholder="e.g. +91 98450 12345" value="{{ supplier.phone or '' }}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Email Address</label>
+              <input type="email" name="email" class="form-control" placeholder="e.g. sales@timbercraftblr.com" value="{{ supplier.email or '' }}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Business Location / Market</label>
+              <input type="text" name="location" class="form-control" placeholder="e.g. Whitefield Industrial Area, Bangalore" value="{{ supplier.location or '' }}">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Notes / Credit Terms / Brands Handled</label>
+              <textarea name="notes" rows="3" class="form-control" placeholder="e.g. Primary distributor for CenturyPly. Offers 30-day credit terms on bulk plywood orders...">{{ supplier.notes or '' }}</textarea>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+            <a href="{{ url_for('suppliers.index') }}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left me-1"></i>Cancel
+            </a>
+            <button type="submit" class="btn btn-primary-custom">
+              <i class="bi bi-check-lg me-1"></i>Save Supplier
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

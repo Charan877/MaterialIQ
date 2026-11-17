@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}{{ estimate.project_name }} - Project Estimate{% endblock %}
+
+{% block breadcrumb %}{{ estimate.project_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+@media print {
+  .sidebar, .top-navbar, .demo-banner, .btn-print-hide, .app-footer, .btn, .modal {
+    display: none !important;
+  }
+  .main-wrapper {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+  .content-container {
+    padding: 0 !important;
+  }
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3 btn-print-hide">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <a href="{{ url_for('calculator.index') }}" class="text-decoration-none text-muted small">
+        <i class="bi bi-arrow-left"></i> Project Estimates
+      </a>
+      <span class="text-muted">/</span>
+      <span class="text-muted small font-mono">BOQ Quotation Sheet</span>
+    </div>
+    <h2 class="h3 fw-bold mb-0" style="color: var(--text-heading); letter-spacing: -0.02em;">{{ estimate.project_name }}</h2>
+  </div>
+
+  <div class="d-flex gap-2">
+    <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-printer me-1"></i>Print / Save PDF
+    </button>
+    <a href="{{ url_for('calculator.new') }}" class="btn btn-primary-custom btn-sm">
+      <i class="bi bi-plus-lg me-1"></i>New Estimate
+    </a>
+    <form action="{{ url_for('calculator.delete', id=estimate.id) }}" method="POST" onsubmit="return confirm('Delete this project estimate?');">
+      <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete Estimate">
+        <i class="bi bi-trash"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Project Estimate Sheet (Architectural Stationery) -->
+<div class="card p-4 p-md-5 mb-4 shadow-sm">
+  <div class="row align-items-start border-bottom pb-4 mb-4">
+    <div class="col-sm-7">
+      <div class="d-flex align-items-center gap-3 mb-2">
+        <img src="{{ url_for('static', filename='img/marva_logo_dark.svg') }}" alt="Marva Granites & Marbles" height="42" style="border-radius: 6px;">
+        <div>
+          <h4 class="fw-bold mb-0" style="color: var(--text-heading); letter-spacing: -0.02em;">{{ business_profile.name if business_profile else 'Marva Granites & Marbles' }}</h4>
+          <div class="text-muted small fw-medium">
+            {{ business_profile.categories if business_profile and business_profile.categories else 'Granite, Marble, and Interior Materials' }}
+          </div>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="brand-icon-wrap" style="width: 24px; height: 24px; font-size: 0.85rem;">
+          <i class="bi bi-layers-half text-white"></i>
+        </span>
+        <span class="fw-bold small" style="color: var(--text-heading);">Material<span style="color: var(--brass-gold-light);">IQ</span></span>
+        <span class="badge bg-light text-secondary border font-mono ms-1">BOQ Material Estimate</span>
+      </div>
+      
+      <!-- Business Contact & GSTIN info when available -->
+      <div class="text-muted small mt-2">
+        {% if business_profile and business_profile.address %}
+          <div><i class="bi bi-geo-alt me-1"></i>{{ business_profile.address }}</div>
+        {% endif %}
+        <div class="d-flex flex-wrap gap-3 mt-1">
+          {% if business_profile and business_profile.phone %}
+            <span class="font-mono"><i class="bi bi-telephone me-1"></i>{{ business_profile.phone }}</span>
+          {% endif %}
+          {% if business_profile and business_profile.email %}
+            <span><i class="bi bi-envelope me-1"></i>{{ business_profile.email }}</span>
+          {% endif %}
+          {% if business_profile and business_profile.website %}
+            <span><i class="bi bi-globe me-1"></i>{{ business_profile.website }}</span>
+          {% endif %}
+        </div>
+        {% if business_profile and business_profile.gstin %}
+          <div class="mt-2 fw-semibold" style="color: var(--text-heading);">
+            <span class="badge bg-light border font-mono" style="color: var(--text-heading);"><i class="bi bi-receipt me-1"></i>GSTIN: {{ business_profile.gstin }}</span>
+            <span class="text-muted fw-normal" style="font-size: 0.72rem;">(Format Validated)</span>
+          </div>
+        {% else %}
+          <div class="mt-2 text-muted fst-italic" style="font-size: 0.75rem;">
+            GSTIN: Not Configured (<a href="{{ url_for('profile.edit') }}" class="btn-print-hide text-decoration-none">Configure in Business Profile</a>)
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-sm-5 text-sm-end mt-3 mt-sm-0">
+      <div class="fw-bold fs-6 font-mono" style="color: var(--text-heading);">Estimate Ref: #EST-{{ "%04d"|format(estimate.id) }}</div>
+      <div class="small text-muted font-mono">Generated: {{ estimate.created_at[:10] if estimate.created_at else '' }}</div>
+      <div class="mt-1">
+        Status: 
+        <span class="badge badge-verified font-mono">
+          {{ estimate.status }}
+        </span>
+      </div>
+      <div class="mt-3 p-2 rounded border d-inline-block text-start small" style="background-color: var(--bg-subtle);">
+        <div class="text-muted" style="font-size: 0.72rem;">ESTIMATED TOTAL:</div>
+        <div class="fs-5 fw-bold font-mono" style="color: var(--forest-green-light);">{{ estimate.total_cost|currency }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client & Project Metadata -->
+  <div class="row g-3 mb-4 p-3 rounded-3" style="background-color: var(--bg-subtle);">
+    <div class="col-md-4">
+      <div class="small text-muted text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Client Name</div>
+      <div class="fw-bold mt-1" style="color: var(--text-heading);">{{ estimate.client_name or 'Direct Client' }}</div>
+    </div>
+    <div class="col-md-4">
+      <div class="small text-muted text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Site Location</div>
+      <div class="mt-1" style="color: var(--text-heading);">{{ estimate.location or 'Not specified' }}</div>
+    </div>
+    <div class="col-md-4">
+      <div class="small text-muted text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Project Scope &amp; Notes</div>
+      <div class="text-secondary small mt-1">{{ estimate.notes or 'No scope notes entered.' }}</div>
+    </div>
+  </div>
+
+  <!-- Materials Itemized Table -->
+  <h6 class="fw-bold mb-3 fs-6" style="color: var(--text-heading);">Itemized Material Requirements</h6>
+  <div class="table-responsive mb-4 saas-table-container">
+    <table class="saas-table align-middle mb-0">
+      <thead>
+        <tr>
+          <th style="width: 5%;">#</th>
+          <th style="width: 32%;">Material &amp; Specification</th>
+          <th style="width: 20%;">Preferred Supplier</th>
+          <th style="width: 13%;" class="text-end">Quantity</th>
+          <th style="width: 14%;" class="text-end">Rate / Unit</th>
+          <th style="width: 16%;" class="text-end">Total Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td class="text-muted small text-center font-mono">{{ loop.index }}</td>
+          <td>
+            <div class="fw-bold" style="color: var(--text-heading);">{{ item.material_name }}</div>
+            <div class="small text-muted">{{ item.material_spec or item.material_category }}</div>
+            {% if item.notes %}
+              <div class="small fw-medium" style="color: var(--brass-gold-light);"><i class="bi bi-tag-fill me-1"></i>{{ item.notes }}</div>
+            {% endif %}
+          </td>
+          <td>
+            <div class="small" style="color: var(--text-heading);">{{ item.supplier_name or 'Market Average / Unassigned' }}</div>
+          </td>
+          <td class="text-end fw-semibold font-mono">
+            {{ "{:,.2f}".format(item.quantity) }} <span class="small text-muted">{{ item.unit }}</span>
+          </td>
+          <td class="text-end font-mono">
+            {{ item.unit_price|currency }} <small class="text-muted">/{{ item.unit }}</small>
+          </td>
+          <td class="text-end fw-bold font-mono" style="color: var(--text-heading);">
+            {{ item.total_price|currency }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot style="background-color: var(--bg-subtle);">
+        <tr>
+          <th colspan="5" class="text-end text-uppercase fs-6" style="letter-spacing: 0.05em; padding: 1rem;">Estimated Total Material Cost:</th>
+          <th class="text-end fs-5 fw-bold font-mono" style="color: var(--forest-green-light); padding: 1rem;">{{ estimate.total_cost|currency }}</th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- Standard Scope Exclusions Notice (Exact Strings Preserved) -->
+  <div class="p-3 rounded-3" style="background-color: var(--amber-warning-soft); border: 1px solid var(--amber-warning-border);">
+    <div class="d-flex gap-2">
+      <i class="bi bi-shield-alert fs-4" style="color: var(--amber-warning);"></i>
+      <div>
+        <h6 class="fw-bold mb-1" style="color: var(--amber-warning);">Standard Scope Exclusions &amp; Conditions</h6>
+        <ul class="mb-0 small ps-3 text-secondary">
+          <li><strong>Labour & Carpentry:</strong> This estimate strictly covers raw material costs. Site fabrication, joinery labor, and installation charges are excluded.</li>
+          <li><strong>Handling & Transport:</strong> Logistics, tempo freight, loading, and floor unloading charges are not included.</li>
+          <li><strong>Cutting Wastage:</strong> Recommended standard material contingency allowances (+5% for plywood, +10% for laminates and tiles) should be factored in when placing purchase orders.</li>
+          <li><strong>Taxes:</strong> Excludes Goods and Services Tax (GST) unless explicitly noted in supplier quotation entries.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

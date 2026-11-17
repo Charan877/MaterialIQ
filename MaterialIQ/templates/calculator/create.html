@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+
+{% block title %}New Project Estimate{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <a href="{{ url_for('calculator.index') }}" class="text-decoration-none text-muted small">
+        <i class="bi bi-arrow-left"></i> Estimates
+      </a>
+      <span class="text-muted">/</span>
+      <span class="text-muted small">New BOQ Calculation</span>
+    </div>
+    <h2 class="h3 fw-bold mb-0" style="color: var(--text-heading); letter-spacing: -0.02em;">Create Project Material Estimate</h2>
+  </div>
+</div>
+
+<!-- Scope Disclaimer -->
+<div class="estimate-disclaimer mb-4">
+  <div class="d-flex align-items-center gap-2">
+    <i class="bi bi-shield-exclamation fs-5" style="color: var(--amber-warning);"></i>
+    <div>
+      <strong>Estimator Notice:</strong>
+      This calculator estimates base material costs utilizing recorded supplier quotations. It excludes labour, installation, transport, unloading, cutting wastage, and GST.
+    </div>
+  </div>
+</div>
+
+<form method="POST" id="estimateForm">
+  <!-- Project Metadata Card -->
+  <div class="card p-4 mb-4">
+    <h5 class="fw-bold mb-3 text-dark fs-6">1. Project & Client Information</h5>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Project Name <span class="text-danger">*</span></label>
+        <input type="text" name="project_name" class="form-control" placeholder="e.g. Prestige Lakeview 3BHK - Living & Kitchen" value="{{ form_data.project_name or '' }}" required>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Client Name</label>
+        <input type="text" name="client_name" class="form-control" placeholder="e.g. Rahul Sharma" value="{{ form_data.client_name or '' }}">
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Status</label>
+        <select name="status" class="form-select">
+          <option value="Draft" selected>Draft</option>
+          <option value="Under Review">Under Review</option>
+          <option value="Approved">Approved</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Site Location / Address</label>
+        <input type="text" name="location" class="form-control" placeholder="e.g. Marathahalli - Sarjapur Road, Bangalore" value="{{ form_data.location or '' }}">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Project Scope & Notes</label>
+        <input type="text" name="notes" class="form-control" placeholder="e.g. Kitchen base carcasses, master wardrobe, and wall paneling" value="{{ form_data.notes or '' }}">
+      </div>
+    </div>
+  </div>
+
+  <!-- Material Items Table Card -->
+  <div class="card mb-4">
+    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+      <div>
+        <h5 class="fw-bold mb-0 text-dark fs-6">2. Material Requirements & Quantities</h5>
+        <small class="text-muted">Select required materials, specify quantity, and verify quotation rate.</small>
+      </div>
+      <button type="button" class="btn btn-outline-primary btn-sm" id="addRowBtn">
+        <i class="bi bi-plus-circle me-1"></i>Add Material Row
+      </button>
+    </div>
+
+    <div class="table-responsive p-3">
+      <table class="table align-middle" id="itemsTable">
+        <thead>
+          <tr>
+            <th style="width: 32%;">Material <span class="text-danger">*</span></th>
+            <th style="width: 20%;">Preferred Supplier</th>
+            <th style="width: 14%;">Quantity <span class="text-danger">*</span></th>
+            <th style="width: 16%;">Unit Price (₹) <span class="text-danger">*</span></th>
+            <th style="width: 14%;">Line Total</th>
+            <th style="width: 4%;"></th>
+          </tr>
+        </thead>
+        <tbody id="itemsTableBody">
+          <!-- Dynamically populated rows -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Live Cost Summary Box -->
+    <div class="card-footer p-3 border-top" style="background-color: var(--bg-subtle);">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+          <button type="button" class="btn btn-sm btn-outline-secondary" id="addAnotherBtn">
+            <i class="bi bi-plus-lg me-1"></i>Add Another Material
+          </button>
+          <span class="text-muted ms-3 small" id="rowCountText">1 material line</span>
+        </div>
+        <div class="text-md-end">
+          <div class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Estimated Total Material Cost</div>
+          <div class="fs-3 fw-bold" style="color: var(--forest-green);" id="totalEstimatedCost">₹ 0.00</div>
+          <div class="text-muted small">Excluding labour, delivery & GST</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Actions -->
+  <div class="d-flex justify-content-between align-items-center mb-5">
+    <a href="{{ url_for('calculator.index') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Cancel
+    </a>
+    <button type="submit" class="btn btn-primary-custom px-4 py-2">
+      <i class="bi bi-check2-circle me-1"></i>Save & Generate Estimate
+    </button>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Catalog data passed to JavaScript for instant auto-fill
+const materialsCatalog = [
+  {% for m in materials %}
+  {
+    id: {{ m.id }},
+    name: "{{ m.name|replace('"', '\\"') }}",
+    category: "{{ m.category }}",
+    unit: "{{ m.unit }}",
+    specification: "{{ m.specification|replace('"', '\\"') if m.specification else '' }}",
+    latest_price: {{ m.latest_price or 0.0 }}
+  },
+  {% endfor %}
+];
+
+const suppliersCatalog = [
+  {% for s in suppliers %}
+  {
+    id: {{ s.id }},
+    name: "{{ s.name|replace('"', '\\"') }}"
+  },
+  {% endfor %}
+];
+
+document.addEventListener('DOMContentLoaded', function() {
+  const tableBody = document.getElementById('itemsTableBody');
+  const addRowBtn = document.getElementById('addRowBtn');
+  const addAnotherBtn = document.getElementById('addAnotherBtn');
+  const totalCostElem = document.getElementById('totalEstimatedCost');
+  const rowCountElem = document.getElementById('rowCountText');
+
+  function createRow(initialMatId = null, initialQty = 1) {
+    const tr = document.createElement('tr');
+    tr.className = 'item-row';
+
+    // Materials options HTML
+    let matOptions = '<option value="">-- Select Material --</option>';
+    materialsCatalog.forEach(m => {
+      const selected = (initialMatId && m.id === initialMatId) ? 'selected' : '';
+      matOptions += `<option value="${m.id}" data-unit="${m.unit}" data-price="${m.latest_price}" ${selected}>${m.name} [${m.unit}]</option>`;
+    });
+
+    // Supplier options HTML
+    let supOptions = '<option value="">Latest Quoting Supplier</option>';
+    suppliersCatalog.forEach(s => {
+      supOptions += `<option value="${s.id}">${s.name}</option>`;
+    });
+
+    tr.innerHTML = `
+      <td>
+        <select name="material_id[]" class="form-select form-select-sm material-selector" required>
+          ${matOptions}
+        </select>
+        <div class="small text-muted mt-1 unit-spec-hint">Select material to view standard unit</div>
+      </td>
+      <td>
+        <select name="supplier_id[]" class="form-select form-select-sm supplier-selector">
+          ${supOptions}
+        </select>
+        <input type="text" name="item_notes[]" class="form-control form-control-sm mt-1" placeholder="Room / Item note (e.g. Master Wardrobe)">
+      </td>
+      <td>
+        <div class="input-group input-group-sm">
+          <input type="number" step="0.01" min="0.01" name="quantity[]" class="form-control quantity-input" value="${initialQty}" required>
+          <span class="input-group-text unit-badge">unit</span>
+        </div>
+      </td>
+      <td>
+        <div class="input-group input-group-sm">
+          <span class="input-group-text">₹</span>
+          <input type="number" step="0.01" min="0.01" name="unit_price[]" class="form-control price-input" value="0.00" required>
+        </div>
+      </td>
+      <td>
+        <div class="fw-bold text-dark fs-6 line-total">₹ 0.00</div>
+      </td>
+      <td class="text-center">
+        <button type="button" class="btn btn-sm btn-outline-danger remove-row-btn" title="Remove line">
+          <i class="bi bi-trash"></i>
+        </button>
+      </td>
+    `;
+
+    tableBody.appendChild(tr);
+    attachRowListeners(tr);
+    if (initialMatId) {
+      triggerMaterialChange(tr);
+    }
+    recalculateAll();
+  }
+
+  function attachRowListeners(row) {
+    const matSelect = row.querySelector('.material-selector');
+    const qtyInput = row.querySelector('.quantity-input');
+    const priceInput = row.querySelector('.price-input');
+    const removeBtn = row.querySelector('.remove-row-btn');
+
+    matSelect.addEventListener('change', () => {
+      triggerMaterialChange(row);
+      recalculateAll();
+    });
+
+    qtyInput.addEventListener('input', recalculateAll);
+    priceInput.addEventListener('input', recalculateAll);
+
+    removeBtn.addEventListener('click', () => {
+      if (document.querySelectorAll('.item-row').length > 1) {
+        row.remove();
+        recalculateAll();
+      } else {
+        alert('An estimate must contain at least one material.');
+      }
+    });
+  }
+
+  function triggerMaterialChange(row) {
+    const matSelect = row.querySelector('.material-selector');
+    const selectedOption = matSelect.options[matSelect.selectedIndex];
+    const unitBadge = row.querySelector('.unit-badge');
+    const unitHint = row.querySelector('.unit-spec-hint');
+    const priceInput = row.querySelector('.price-input');
+
+    const matId = parseInt(matSelect.value);
+    const material = materialsCatalog.find(m => m.id === matId);
+
+    if (material) {
+      unitBadge.textContent = material.unit;
+      unitHint.textContent = `${material.category} • ${material.specification || 'Standard specification'}`;
+      priceInput.value = material.latest_price.toFixed(2);
+    } else {
+      unitBadge.textContent = 'unit';
+      unitHint.textContent = 'Select material to view standard unit';
+      priceInput.value = '0.00';
+    }
+  }
+
+  function recalculateAll() {
+    let grandTotal = 0;
+    const rows = document.querySelectorAll('.item-row');
+
+    rows.forEach(row => {
+      const qty = parseFloat(row.querySelector('.quantity-input').value) || 0;
+      const price = parseFloat(row.querySelector('.price-input').value) || 0;
+      const total = qty * price;
+      grandTotal += total;
+
+      row.querySelector('.line-total').textContent = '₹ ' + total.toLocaleString('en-IN', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    });
+
+    totalCostElem.textContent = '₹ ' + grandTotal.toLocaleString('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    rowCountElem.textContent = `${rows.length} material line${rows.length === 1 ? '' : 's'}`;
+  }
+
+  addRowBtn.addEventListener('click', () => createRow());
+  addAnotherBtn.addEventListener('click', () => createRow());
+
+  // Initialize with 2 sample rows for intuitive UX
+  if (materialsCatalog.length > 0) {
+    createRow(materialsCatalog[0].id, 500);
+    if (materialsCatalog.length > 1) {
+      createRow(materialsCatalog[1].id, 250);
+    }
+  } else {
+    createRow();
+  }
+});
+</script>
+{% endblock %}

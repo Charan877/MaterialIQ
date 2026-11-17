@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Business Profile - Marva Granites & Marbles{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="badge" style="background: var(--forest-green-soft); color: var(--forest-green); border: 1px solid var(--forest-green-border); font-weight: 600;">
+        <i class="bi bi-patch-check-fill me-1"></i>Active Business Entity
+      </span>
+      <span class="badge badge-neutral">Interior Materials &amp; Stone Procurement</span>
+    </div>
+    <h2 class="h3 fw-bold mb-0" style="color: var(--text-heading); letter-spacing: -0.02em;">Business Profile</h2>
+    <p class="text-muted small mb-0">Commercial credentials, GST identification, and operational categories for Marva Granites &amp; Marbles.</p>
+  </div>
+  <div>
+    <a href="{{ url_for('profile.edit') }}" class="btn btn-primary-custom">
+      <i class="bi bi-pencil-square me-1"></i>Edit Business Details
+    </a>
+  </div>
+</div>
+
+<!-- Business Identity Card -->
+<div class="card p-4 p-md-5 mb-4 shadow-sm position-relative overflow-hidden">
+  <div class="row align-items-center g-4">
+    <div class="col-md-3 text-center text-md-start">
+      <div class="p-3 bg-dark rounded-3 d-inline-block shadow-sm" style="background-color: var(--sidebar-bg) !important;">
+        <img src="{{ profile.logo_path or '/static/img/marva_logo.svg' }}" alt="Marva Granites & Marbles Logo" class="img-fluid" style="max-height: 70px; width: auto;">
+      </div>
+    </div>
+    <div class="col-md-9">
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h3 class="fw-bold mb-0 text-dark">{{ profile.name or 'Marva Granites & Marbles' }}</h3>
+        <span class="badge" style="background: var(--brass-gold-soft); color: var(--brass-gold); border: 1px solid var(--brass-gold-border);">
+          <i class="bi bi-gem me-1"></i>Natural Stone Specialist
+        </span>
+      </div>
+      <p class="text-secondary mb-3" style="font-size: 0.95rem;">
+        {{ profile.tagline or 'Intelligent Price Forecasting for Interior Businesses' }}
+      </p>
+      
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge badge-neutral p-2">
+          <i class="bi bi-tags-fill me-1" style="color: var(--brass-gold);"></i>Primary Trade: {{ profile.categories or 'Granite, Marble, and Interior Materials' }}
+        </span>
+        <span class="badge badge-neutral p-2">
+          <i class="bi bi-layers-half me-1" style="color: var(--forest-green);"></i>Powered by MaterialIQ
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- GST Information Card -->
+  <div class="col-lg-6">
+    <div class="card h-100 p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+          <h5 class="fw-bold mb-0 fs-6 text-dark">
+            <i class="bi bi-receipt-cutoff me-2" style="color: var(--brass-gold);"></i>GST Information
+          </h5>
+          <small class="text-muted">Goods &amp; Services Tax Identification Number</small>
+        </div>
+        {% if profile.gstin %}
+          <span class="badge" style="background: var(--forest-green-soft); color: var(--forest-green); border: 1px solid var(--forest-green-border); font-weight: 600;">
+            Configured
+          </span>
+        {% else %}
+          <span class="badge badge-neutral">Not Configured</span>
+        {% endif %}
+      </div>
+
+      {% if profile.gstin %}
+        <div class="p-3 rounded-3 mb-3" style="background-color: var(--bg-subtle);">
+          <div class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Registered GSTIN</div>
+          <div class="fs-4 fw-bold text-dark font-monospace mt-1">{{ profile.gstin }}</div>
+          <small class="text-muted">Format verified against 15-character Indian standard structure.</small>
+        </div>
+      {% else %}
+        <div class="p-3 rounded-3 mb-3 text-center" style="background-color: var(--bg-subtle);">
+          <i class="bi bi-info-circle text-muted fs-4 d-block mb-1"></i>
+          <span class="fw-semibold text-dark d-block">No GSTIN Configured</span>
+          <small class="text-muted">Add your business GSTIN to have it automatically display on printable quotations and project estimates.</small>
+          <div class="mt-2">
+            <a href="{{ url_for('profile.edit') }}" class="btn btn-sm btn-outline-primary">Configure GSTIN</a>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="small text-muted p-2 rounded bg-light border">
+        <i class="bi bi-shield-check me-1 text-primary"></i>
+        <strong>Compliance Notice:</strong> GSTIN is formatted to the 15-character statutory structure. Registration verification is self-declared by the business administrator and not verified against government GSTN servers.
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact & Commercial Address Card -->
+  <div class="col-lg-6">
+    <div class="card h-100 p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+          <h5 class="fw-bold mb-0 fs-6 text-dark">
+            <i class="bi bi-geo-alt me-2" style="color: var(--forest-green);"></i>Contact &amp; Location Details
+          </h5>
+          <small class="text-muted">Official communication address and dispatch credentials</small>
+        </div>
+        <a href="{{ url_for('profile.edit') }}" class="small text-decoration-none fw-semibold" style="color: var(--brass-gold);">Edit</a>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Business Address</div>
+          <div class="text-dark fw-medium mt-1">
+            {{ profile.address or 'Address not yet configured. Click Edit to add depot/showroom address.' }}
+          </div>
+        </div>
+
+        <div class="col-sm-6">
+          <div class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Phone Number</div>
+          <div class="text-dark fw-medium mt-1">
+            {{ profile.phone or 'Not configured' }}
+          </div>
+        </div>
+
+        <div class="col-sm-6">
+          <div class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Email Address</div>
+          <div class="text-dark fw-medium mt-1">
+            {{ profile.email or 'Not configured' }}
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="text-muted small text-uppercase fw-semibold" style="letter-spacing: 0.05em;">Website</div>
+          <div class="mt-1">
+            {% if profile.website %}
+              <a href="{{ profile.website }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none fw-semibold" style="color: var(--forest-green);">
+                <i class="bi bi-globe me-1"></i>{{ profile.website }}
+              </a>
+            {% else %}
+              <span class="text-muted">Not configured</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Procurement Scope Summary: Granite & Marble Inventory -->
+<div class="card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+    <div>
+      <h5 class="fw-bold mb-0 fs-6 text-dark">MaterialIQ Procurement Scope for Marva Granites &amp; Marbles</h5>
+      <small class="text-muted">Active price intelligence and estimation coverage across material lines</small>
+    </div>
+    <a href="{{ url_for('materials.index') }}" class="btn btn-sm btn-outline-secondary">
+      View Catalog <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="p-3 rounded-3 h-100" style="background-color: var(--bg-subtle);">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <div class="material-swatch-box texture-granite rounded" style="width: 36px; height: 36px;"></div>
+          <div>
+            <h6 class="fw-bold mb-0 text-dark">Granite Category</h6>
+            <small class="text-muted">{{ stone_stats.granite_count if stone_stats else 0 }} tracked varieties</small>
+          </div>
+        </div>
+        <p class="small text-secondary mb-0">Black Galaxy, Tan Brown, Jet Black, Steel Grey slabs with finish tracking (Polished, Flamed, Leather).</p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="p-3 rounded-3 h-100" style="background-color: var(--bg-subtle);">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <div class="material-swatch-box texture-marble rounded" style="width: 36px; height: 36px;"></div>
+          <div>
+            <h6 class="fw-bold mb-0 text-dark">Marble Category</h6>
+            <small class="text-muted">{{ stone_stats.marble_count if stone_stats else 0 }} tracked varieties</small>
+          </div>
+        </div>
+        <p class="small text-secondary mb-0">Italian Botticino, Makrana White, Calacatta Gold bookmatched gang-saw slabs with thickness monitoring.</p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="p-3 rounded-3 h-100" style="background-color: var(--bg-subtle);">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <div class="material-swatch-box texture-plywood rounded" style="width: 36px; height: 36px;"></div>
+          <div>
+            <h6 class="fw-bold mb-0 text-dark">Complementary Interior Materials</h6>
+            <small class="text-muted">Plywood, Laminates, Tiles, Hardware</small>
+          </div>
+        </div>
+        <p class="small text-secondary mb-0">Complete Bill of Quantities (BOQ) cost calculation combining stone countertops, joinery, and fitout fixtures.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

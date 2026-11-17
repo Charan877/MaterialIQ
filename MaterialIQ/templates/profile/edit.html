@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Business Profile - Marva Granites & Marbles{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <a href="{{ url_for('profile.index') }}" class="text-decoration-none text-muted small">
+              <i class="bi bi-arrow-left"></i> Profile
+            </a>
+            <span class="text-muted">/</span>
+            <span class="text-muted small">Update Commercial Details</span>
+          </div>
+          <h5 class="fw-bold mb-0 text-dark">Edit Business Profile</h5>
+        </div>
+        <span class="badge" style="background: var(--brass-gold-soft); color: var(--brass-gold); border: 1px solid var(--brass-gold-border);">
+          Marva Granites &amp; Marbles
+        </span>
+      </div>
+
+      <div class="card-body p-4">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label class="form-label">Business Name <span class="text-danger">*</span></label>
+              <input type="text" name="name" class="form-control" value="{{ profile.name or 'Marva Granites & Marbles' }}" required>
+              <div class="form-text small text-muted">Legal or operating business name displayed on reports and estimates.</div>
+            </div>
+
+            <div class="col-md-5">
+              <label class="form-label">GSTIN (Optional)</label>
+              <input type="text" name="gstin" id="gstinInput" class="form-control font-monospace text-uppercase" placeholder="e.g. 29ABCDE1234F1Z5" maxlength="15" value="{{ profile.gstin or '' }}">
+              <div class="form-text small text-muted">15-character Indian GST identification number.</div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Tagline / Business Subtitle</label>
+              <input type="text" name="tagline" class="form-control" value="{{ profile.tagline or 'Intelligent Price Forecasting for Interior Businesses' }}">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Operating Trade Categories</label>
+              <input type="text" name="categories" class="form-control" value="{{ profile.categories or 'Granite, Marble, and Interior Materials' }}" required>
+              <div class="form-text small text-muted">Core materials handled by your business (e.g. Granite, Marble, Plywood, Laminates).</div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Business Showroom &amp; Depot Address</label>
+              <textarea name="address" rows="3" class="form-control" placeholder="Enter full business address, area, city, and pincode...">{{ profile.address or '' }}</textarea>
+              <div class="form-text small text-muted">Displayed on official printable project estimates when configured.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Business Contact Phone</label>
+              <input type="text" name="phone" class="form-control" placeholder="e.g. +91 98450 12345" value="{{ profile.phone or '' }}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Business Email</label>
+              <input type="email" name="email" class="form-control" placeholder="e.g. contact@marvastones.com" value="{{ profile.email or '' }}">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Business Website (Optional)</label>
+              <input type="url" name="website" class="form-control" placeholder="e.g. https://www.marvastones.com" value="{{ profile.website or '' }}">
+            </div>
+
+            <!-- GSTIN Validation Notice Box -->
+            <div class="col-12">
+              <div class="p-3 rounded-2 small" style="background-color: var(--bg-subtle); border-left: 3px solid var(--brass-gold);">
+                <i class="bi bi-info-circle me-1" style="color: var(--brass-gold);"></i>
+                <strong>Statutory Notice:</strong> GSTIN format is validated against the standard structure (2 State digits, 10 PAN alphanumeric chars, 1 entity code, 'Z', 1 checksum char). Leave blank if unconfigured; never enter fabricated tax numbers.
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+            <a href="{{ url_for('profile.index') }}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left me-1"></i>Cancel
+            </a>
+            <button type="submit" class="btn btn-primary-custom">
+              <i class="bi bi-check2-circle me-1"></i>Save Business Details
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

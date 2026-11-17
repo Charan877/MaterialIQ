@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="im" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCFCFA"/>
+      <stop offset="60%" stop-color="#F4F2EC"/>
+      <stop offset="100%" stop-color="#EAE5DB"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" fill="url(#im)"/>
+  <!-- Calacatta Gold & Grey Veining -->
+  <path d="M-10,20 Q 30,35, 55,25 T 110,60" stroke="#7A808A" stroke-width="2.5" fill="none" opacity="0.45"/>
+  <path d="M-5,22 Q 32,37, 56,27 T 112,62" stroke="#B89355" stroke-width="1.8" fill="none" opacity="0.6"/>
+  <path d="M30,0 Q 60,40, 75,70 T 95,105" stroke="#939AA6" stroke-width="1.5" fill="none" opacity="0.4"/>
+  <path d="M10,80 Q 40,70, 70,85" stroke="#CBB07E" stroke-width="2" fill="none" opacity="0.55"/>
+  <path d="M50,30 Q 75,35, 90,20" stroke="#656B75" stroke-width="1" fill="none" opacity="0.35"/>
+</svg>

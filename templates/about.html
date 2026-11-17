@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Architecture &amp; Project Documentation{% endblock %}
+
+{% block breadcrumb %}{{ 'MaterialIQ Architecture & Documentation'|safe }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <h2 class="h3 fw-bold mb-1" style="color: var(--text-heading); letter-spacing: -0.02em;">{{ 'MaterialIQ Architecture & Documentation'|safe }}</h2>
+    <p class="text-muted small mb-0">System design, database architecture, and production readiness specifications.</p>
+  </div>
+  <div>
+    <span class="badge" style="background: var(--forest-green-soft); color: var(--forest-green); border: 1px solid var(--forest-green-border); font-weight: 600; padding: 0.5rem 0.8rem;">Architecture Verified</span>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- System Architecture Card -->
+  <div class="col-lg-8">
+    <div class="card p-4 mb-4 shadow-sm">
+      <h5 class="fw-bold mb-3 fs-6" style="color: var(--text-heading);">1. System Scope &amp; Core Functional Modules</h5>
+      <p class="text-secondary small">
+        MaterialIQ is an intelligent procurement platform tailored for small and medium-sized interior businesses, contractors, and fitout firms. The system provides an integrated architecture covering:
+      </p>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <div class="p-3 rounded-3 h-100" style="background-color: var(--bg-subtle);">
+            <h6 class="fw-bold mb-1" style="color: var(--forest-green-light);"><i class="bi bi-box-seam me-1"></i>Materials &amp; Suppliers Catalog</h6>
+            <p class="small text-muted mb-0">Centralized database of materials (Plywood, MDF, Laminates, Tiles, Hardware, Paints) and vendor profiles with credit terms.</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 rounded-3 h-100" style="background-color: var(--bg-subtle);">
+            <h6 class="fw-bold mb-1" style="color: var(--brass-gold-light);"><i class="bi bi-tag me-1"></i>Preserved Price History</h6>
+            <p class="small text-muted mb-0">Multi-date quotation tracking without overwriting historical records. Supports invoices, formal quotes, and catalogue rates.</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 rounded-3 h-100" style="background-color: var(--bg-subtle);">
+            <h6 class="fw-bold mb-1" style="color: var(--text-heading);"><i class="bi bi-graph-up-arrow me-1"></i>Price Analytics Engine</h6>
+            <p class="small text-muted mb-0">Powered by Pandas: automatic calculation of price delta, percentage changes, minimum/maximum/average prices, and supplier matrices.</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 rounded-3 h-100" style="background-color: var(--bg-subtle);">
+            <h6 class="fw-bold mb-1" style="color: var(--forest-green-light);"><i class="bi bi-calculator me-1"></i>Project Cost Calculator</h6>
+            <p class="small text-muted mb-0">Dynamic Bill of Quantities (BOQ) estimator auto-fetching latest supplier rates, enforcing unit validation, and itemizing costs.</p>
+          </div>
+        </div>
+      </div>
+
+      <h5 class="fw-bold mt-4 mb-3 fs-6" style="color: var(--text-heading);">2. MySQL Database Migration Architecture</h5>
+      <p class="text-secondary small">
+        The application operates on SQLite (<code>materialiq.db</code>) with strict foreign key constraints enabled. The schema is designed using ANSI SQL standard types, allowing seamless migration to MySQL for multi-tenant cloud deployment:
+      </p>
+
+      <div class="table-responsive">
+        <table class="saas-table mb-0" style="font-size: 0.85rem;">
+          <thead>
+            <tr>
+              <th>SQLite Data Type</th>
+              <th>Target MySQL Data Type</th>
+              <th>Migration Mapping Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>INTEGER PRIMARY KEY AUTOINCREMENT</code></td>
+              <td><code>INT AUTO_INCREMENT PRIMARY KEY</code></td>
+              <td>Primary keys for materials, suppliers, price records, and estimates</td>
+            </tr>
+            <tr>
+              <td><code>REAL</code></td>
+              <td><code>DECIMAL(12, 2)</code> or <code>DOUBLE</code></td>
+              <td>Precision currency and pricing storage without floating-point drift</td>
+            </tr>
+            <tr>
+              <td><code>TEXT</code></td>
+              <td><code>VARCHAR(255)</code> / <code>TEXT</code></td>
+              <td>Material names, specifications, supplier addresses, and notes</td>
+            </tr>
+            <tr>
+              <td><code>DATE</code></td>
+              <td><code>DATE</code></td>
+              <td>Quotation dates for time-series aggregation</td>
+            </tr>
+            <tr>
+              <td><code>TIMESTAMP DEFAULT CURRENT_TIMESTAMP</code></td>
+              <td><code>DATETIME DEFAULT CURRENT_TIMESTAMP</code></td>
+              <td>Audit trails for record creation and updates</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      {% if sources %}
+      <h5 class="fw-bold mt-4 mb-3 fs-6" style="color: var(--text-heading);">3. Verified Regional Data Provenance &amp; Source Registry</h5>
+      <p class="text-secondary small">
+        MaterialIQ authenticates procurement intelligence using verified regional dealer price lists, manufacturer technical specifications, and trade associations across Karnataka:
+      </p>
+
+      <div class="table-responsive">
+        <table class="saas-table mb-0" style="font-size: 0.85rem;">
+          <thead>
+            <tr>
+              <th>Verified Source</th>
+              <th>Classification</th>
+              <th>Regional Coverage</th>
+              <th>Trust Score</th>
+              <th class="text-end">Verification Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in sources %}
+            <tr>
+              <td>
+                <span class="fw-bold" style="color: var(--text-heading);">{{ s.name }}</span>
+                <div class="small text-muted">{{ s.notes }}</div>
+              </td>
+              <td><span class="badge bg-light text-secondary border font-mono">{{ s.organization_type }}</span></td>
+              <td><small class="text-muted"><i class="bi bi-geo-alt me-1" style="color: var(--brass-gold-light);"></i>{{ s.location }}</small></td>
+              <td>
+                <span class="badge font-mono" style="background: rgba(16, 185, 129, 0.12); color: var(--forest-green-light); border: 1px solid rgba(16, 185, 129, 0.25);">
+                  {{ s.reliability_score }}/10
+                </span>
+              </td>
+              <td class="text-end">
+                <a href="{{ s.website_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.75rem;">
+                  Visit Portal <i class="bi bi-box-arrow-up-right ms-1"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Tech Stack Sidebar -->
+  <div class="col-lg-4">
+    <div class="card p-4 mb-4 shadow-sm">
+      <h6 class="fw-bold mb-3" style="color: var(--text-heading);">Technology Stack</h6>
+      <ul class="list-unstyled mb-0 small">
+        <li class="d-flex justify-content-between py-2 border-bottom">
+          <span class="text-muted">Backend Framework</span>
+          <span class="fw-semibold" style="color: var(--text-heading);">Python 3 / Flask 3.0</span>
+        </li>
+        <li class="d-flex justify-content-between py-2 border-bottom">
+          <span class="text-muted">Database Engine</span>
+          <span class="fw-semibold" style="color: var(--text-heading);">SQLite 3 (ANSI Standard)</span>
+        </li>
+        <li class="d-flex justify-content-between py-2 border-bottom">
+          <span class="text-muted">Data Analytics</span>
+          <span class="fw-semibold" style="color: var(--text-heading);">Pandas DataFrames</span>
+        </li>
+        <li class="d-flex justify-content-between py-2 border-bottom">
+          <span class="text-muted">3D Showroom Engine</span>
+          <span class="fw-semibold" style="color: var(--text-heading);">Three.js (WebGL Canvas)</span>
+        </li>
+        <li class="d-flex justify-content-between py-2 border-bottom">
+          <span class="text-muted">Data Visualization</span>
+          <span class="fw-semibold" style="color: var(--text-heading);">Chart.js 4.4</span>
+        </li>
+        <li class="d-flex justify-content-between py-2">
+          <span class="text-muted">Design System</span>
+          <span class="fw-semibold" style="color: var(--text-heading);">MaterialIQ Enterprise SaaS</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Data Ethics & Disclaimer Card -->
+    <div class="card p-4 shadow-sm">
+      <h6 class="fw-bold mb-2" style="color: var(--text-heading);">
+        <i class="bi bi-shield-check me-1" style="color: var(--forest-green-light);"></i>Data Integrity &amp; Ethics
+      </h6>
+      <p class="small text-muted mb-0">
+        MaterialIQ strictly distinguishes between real quotations and synthetic demonstration data. No speculative forecasts or fake supplier prices are generated without clear provenance badges.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

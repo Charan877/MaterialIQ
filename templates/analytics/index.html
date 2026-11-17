@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+
+{% block title %}Historical Price Analytics{% endblock %}
+
+{% block breadcrumb %}Historical Price Analytics{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <h2 class="h3 fw-bold mb-1" style="color: var(--text-heading); letter-spacing: -0.02em;">Historical Price Analytics</h2>
+    <p class="text-muted small mb-0">Evaluate price movements, compare supplier quotations, and observe market variations.</p>
+  </div>
+  {% if selected_material %}
+  <div>
+    <a href="{{ url_for('prices.new', material_id=selected_material.id) }}" class="btn btn-primary-custom btn-sm">
+      <i class="bi bi-plus-circle me-1"></i>Add Quote for {{ selected_material.name }}
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Analytics Filter Bar -->
+<div class="card p-3 mb-4 shadow-sm">
+  <form method="GET" action="{{ url_for('analytics.index') }}" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small text-muted mb-1">Select Material to Analyze</label>
+      <select name="material_id" class="form-select form-select-sm" onchange="this.form.submit()">
+        {% for m in materials %}
+          <option value="{{ m.id }}" {% if selected_material and selected_material.id == m.id %}selected{% endif %}>
+            {{ m.name }} ({{ m.unit }}) - {{ m.quote_count }} quotes
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label small text-muted mb-1">Filter by Supplier (Optional)</label>
+      <select name="supplier_id" class="form-select form-select-sm">
+        <option value="">All Quoting Suppliers</option>
+        {% for s in suppliers %}
+          <option value="{{ s.id }}" {% if selected_supplier_id == s.id %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small text-muted mb-1">From Date</label>
+      <input type="date" name="from_date" class="form-control form-control-sm font-mono" value="{{ from_date }}">
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label small text-muted mb-1">To Date</label>
+      <input type="date" name="to_date" class="form-control form-control-sm font-mono" value="{{ to_date }}">
+    </div>
+
+    <div class="col-md-1 d-grid">
+      <button type="submit" class="btn btn-sm btn-dark">Apply</button>
+    </div>
+  </form>
+</div>
+
+{% if has_data and selected_material %}
+<!-- Analytical Key Metrics Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card-metric">
+      <div class="metric-title">Latest Recorded Price</div>
+      <div class="metric-value font-mono">{{ stats.latest_price|currency }}</div>
+      <div class="mt-1 small text-muted">
+        Recorded: <strong class="font-mono">{{ stats.latest_date }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card-metric">
+      <div class="metric-title">Price Change</div>
+      <div class="metric-value font-mono {% if stats.trend == 'up' %}text-danger{% elif stats.trend == 'down' %}text-success{% else %}text-muted{% endif %}">
+        {% if stats.diff > 0 %}+{% endif %}{{ stats.diff|currency }}
+      </div>
+      <div class="mt-1">
+        {% if stats.trend == 'up' %}
+          <span class="badge badge-increase font-mono">
+            <i class="bi bi-arrow-up-right me-1"></i>{{ stats.pct_change|pct }} Increase
+          </span>
+        {% elif stats.trend == 'down' %}
+          <span class="badge badge-decrease font-mono">
+            <i class="bi bi-arrow-down-right me-1"></i>{{ stats.pct_change|pct }} Decrease
+          </span>
+        {% else %}
+          <span class="badge badge-stable font-mono">
+            <i class="bi bi-dash me-1"></i>0.00% Stable
+          </span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card-metric">
+      <div class="metric-title">Historical Price Range</div>
+      <div class="fs-5 fw-bold mt-1 font-mono" style="color: var(--text-heading);">
+        {{ stats.min_price|currency }} &ndash; {{ stats.max_price|currency }}
+      </div>
+      <div class="mt-1 small text-muted">
+        Spread: <strong class="font-mono">{{ (stats.max_price - stats.min_price)|currency }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card-metric">
+      <div class="metric-title">Average Recorded Price</div>
+      <div class="metric-value font-mono" style="color: var(--brass-gold-light);">{{ stats.avg_price|currency }}</div>
+      <div class="mt-1 small text-muted">
+        Across {{ stats.count }} historical quotations
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+  <!-- Interactive Trend Chart -->
+  <div class="col-lg-7">
+    <div class="card p-4 h-100 shadow-sm">
+      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+          <h5 class="fw-bold mb-0 fs-6" style="color: var(--text-heading);">Historical Price Trend</h5>
+          <small class="text-muted">{{ selected_material.name }} (per {{ selected_material.unit }})</small>
+        </div>
+      </div>
+      <div style="position: relative; height: 320px;">
+        <canvas id="historicalTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supplier Price Comparison Chart -->
+  <div class="col-lg-5">
+    <div class="card p-4 h-100 shadow-sm">
+      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <div>
+          <h5 class="fw-bold mb-0 fs-6" style="color: var(--text-heading);">Supplier Price Comparison</h5>
+          <small class="text-muted">Latest quotation by supplier for {{ selected_material.name }}</small>
+        </div>
+      </div>
+      <div style="position: relative; height: 320px;">
+        <canvas id="supplierComparisonChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Supplier Detailed Comparison Table (Exact String Preserved) -->
+<div class="card saas-table-container mb-4">
+  <div class="card-header border-bottom py-3 d-flex justify-content-between align-items-center">
+    <div>
+      <h5 class="fw-bold mb-0 fs-6" style="color: var(--text-heading);">Supplier Quotations Comparison Matrix</h5>
+      <small class="text-muted">Compare rates across vendors for {{ selected_material.name }}</small>
+    </div>
+    <span class="badge bg-light text-secondary border font-mono">{{ supplier_comparisons|length }} Suppliers Compared</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="saas-table mb-0">
+      <thead>
+        <tr>
+          <th>Supplier</th>
+          <th>Location</th>
+          <th class="text-end">Latest Price</th>
+          <th>Quotation Date</th>
+          <th class="text-end">Min Recorded</th>
+          <th class="text-end">Max Recorded</th>
+          <th class="text-end">Supplier Average</th>
+          <th>Quotes Count</th>
+          <th>Assessment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sc in supplier_comparisons %}
+        <tr {% if sc.is_lowest %}style="background-color: var(--forest-green-soft);"{% endif %}>
+          <td>
+            <a href="{{ url_for('suppliers.view', id=sc.supplier_id) }}" class="fw-bold text-decoration-none" style="color: var(--text-heading);">
+              {{ sc.supplier_name }}
+            </a>
+          </td>
+          <td><small class="text-muted">{{ sc.location }}</small></td>
+          <td class="text-end fw-bold fs-6 font-mono" style="color: var(--text-heading);">{{ sc.latest_price|currency }}/{{ selected_material.unit }}</td>
+          <td class="font-mono"><small class="text-muted">{{ sc.latest_date }}</small></td>
+          <td class="text-end font-mono">{{ sc.min_price|currency }}</td>
+          <td class="text-end font-mono">{{ sc.max_price|currency }}</td>
+          <td class="text-end fw-semibold font-mono">{{ sc.avg_price|currency }}</td>
+          <td><span class="badge bg-light border font-mono" style="color: var(--text-heading);">{{ sc.quote_count }}</span></td>
+          <td>
+            {% if sc.is_lowest %}
+              <span class="badge badge-verified font-mono">
+                <i class="bi bi-check-circle me-1"></i>Lowest Recorded Quotation
+              </span>
+            {% else %}
+              <span class="badge badge-stable font-mono">Competitive</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9" class="text-center py-5 text-muted">No supplier comparisons available for this material.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card-footer py-2 px-3 border-top">
+    <div class="small text-muted d-flex align-items-center gap-2">
+      <i class="bi bi-info-circle text-primary"></i>
+      <span><strong>Procurement Note:</strong> While a lower quotation reduces direct material expenditure, purchasing decisions should also account for material grade consistency, supplier lead times, payment credit terms, delivery unloading charges, and batch availability.</span>
+    </div>
+  </div>
+</div>
+
+{% else %}
+<div class="card p-5 text-center shadow-sm">
+  <i class="bi bi-graph-up-slash fs-1 text-muted mb-2"></i>
+  <h6 class="text-muted">No price analytics data available.</h6>
+  <p class="text-muted small">Please record historical quotations for materials to view analytics.</p>
+  <div>
+    <a href="{{ url_for('prices.new') }}" class="btn btn-primary-custom btn-sm">Record Quotation</a>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+{% if has_data and selected_material %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  let trendChartInstance = null;
+  let compChartInstance = null;
+
+  const labels = {{ timeline_labels|tojson }};
+  const prices = {{ timeline_prices|tojson }};
+  const supLabels = [{% for sc in supplier_comparisons %}{{ sc.supplier_name|tojson }},{% endfor %}];
+  const supPrices = [{% for sc in supplier_comparisons %}{{ sc.latest_price }},{% endfor %}];
+  const isLowestList = [{% for sc in supplier_comparisons %}{{ 'true' if sc.is_lowest else 'false' }},{% endfor %}];
+
+  function renderAnalyticsCharts() {
+    const theme = window.getMaterialIQChartTheme ? window.getMaterialIQChartTheme() : {
+      isDark: (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark',
+      textHeading: '#FFFFFF',
+      textBody: '#E0ECE6',
+      textMuted: '#A3BDB1',
+      gridColor: 'rgba(255, 255, 255, 0.08)',
+      tooltipBg: '#061611',
+      tooltipBorder: '#10B981',
+      tooltipTitle: '#FFFFFF',
+      tooltipBody: '#E0ECE6',
+      brassGold: '#D6B477'
+    };
+
+    // 1. Historical Trend Line Chart
+    const trendCtx = document.getElementById('historicalTrendChart');
+    if (trendCtx) {
+      if (trendChartInstance) trendChartInstance.destroy();
+
+      const lineColor = theme.isDark ? '#34D399' : '#065F46';
+      const pointColor = theme.isDark ? '#10B981' : '#065F46';
+      const fillColor = theme.isDark ? 'rgba(52, 211, 153, 0.12)' : 'rgba(6, 95, 70, 0.08)';
+
+      trendChartInstance = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Recorded Price (₹/{{ selected_material.unit }})',
+            data: prices,
+            borderColor: lineColor,
+            backgroundColor: fillColor,
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.15,
+            pointBackgroundColor: pointColor,
+            pointBorderColor: '#FFFFFF',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: theme.textMuted, font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 } }
+            },
+            y: {
+              beginAtZero: false,
+              grid: { color: theme.gridColor },
+              ticks: {
+                color: theme.textMuted,
+                callback: function(val) { return '₹' + val; },
+                font: { family: "'JetBrains Mono', monospace", size: 11 }
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: theme.tooltipBg,
+              titleColor: theme.tooltipTitle,
+              bodyColor: theme.tooltipBody,
+              borderColor: theme.tooltipBorder,
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                label: function(ctx) { return 'Rate: ₹' + ctx.raw + ' per {{ selected_material.unit }}'; }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // 2. Supplier Comparison Bar Chart
+    const compCtx = document.getElementById('supplierComparisonChart');
+    if (compCtx) {
+      if (compChartInstance) compChartInstance.destroy();
+
+      const barColors = isLowestList.map(function(isLowest) {
+        if (isLowest) {
+          return theme.isDark ? '#10B981' : '#065F46';
+        }
+        return theme.isDark ? '#D6B477' : '#8C6320';
+      });
+
+      compChartInstance = new Chart(compCtx, {
+        type: 'bar',
+        data: {
+          labels: supLabels,
+          datasets: [{
+            data: supPrices,
+            backgroundColor: barColors,
+            borderRadius: 4,
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: theme.textMuted,
+                font: { family: "'Plus Jakarta Sans', sans-serif", size: 10 },
+                maxRotation: 35,
+                minRotation: 20
+              }
+            },
+            y: {
+              beginAtZero: false,
+              grid: { color: theme.gridColor },
+              ticks: {
+                color: theme.textMuted,
+                callback: function(val) { return '₹' + val; },
+                font: { family: "'JetBrains Mono', monospace", size: 11 }
+              }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: theme.tooltipBg,
+              titleColor: theme.tooltipTitle,
+              bodyColor: theme.tooltipBody,
+              borderColor: theme.tooltipBorder,
+              borderWidth: 1,
+              callbacks: {
+                label: function(ctx) { return 'Latest: ₹' + ctx.raw + '/{{ selected_material.unit }}'; }
+              }
+            }
+          }
+        }
+      });
+    }
+  }
+
+  renderAnalyticsCharts();
+
+  if (window.registerMaterialIQChart) {
+    window.registerMaterialIQChart(renderAnalyticsCharts);
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

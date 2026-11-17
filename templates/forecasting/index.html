@@ -1,0 +1,810 @@
+{% extends "base.html" %}
+
+{% block title %}Machine-Learning Price Forecasting - MaterialIQ{% endblock %}
+
+{% block breadcrumb %}Machine-Learning Price Forecasting{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="badge" style="background: var(--forest-green-soft); color: var(--forest-green-light); border: 1px solid var(--forest-green-border); font-weight: 600;">
+        <i class="bi bi-cpu me-1"></i>Stage 2: ML Engine Integrated
+      </span>
+      <span class="badge bg-light text-secondary border font-mono">Stage 3 Planned Scope</span>
+      <span class="badge badge-gold font-mono">Data Pipeline Ready</span>
+    </div>
+    <h2 class="h3 fw-bold mb-0" style="color: var(--text-heading); letter-spacing: -0.02em;">Machine-Learning Price Forecasting</h2>
+    <p class="text-muted small mb-0">Multi-horizon algorithmic price projection, baseline holdout evaluation, and quotation trajectory analytics.</p>
+  </div>
+  <div>
+    <a href="{{ url_for('prices.new') }}" class="btn btn-primary-custom btn-sm">
+      <i class="bi bi-plus-circle me-1"></i>Record New Quotation
+    </a>
+  </div>
+</div>
+
+<!-- 1. Interactive Control Panel & Forecast Configuration -->
+<div class="card p-4 mb-4 shadow-sm">
+  <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+    <div>
+      <h5 class="fw-bold mb-0 fs-6" style="color: var(--text-heading);">
+        <i class="bi bi-sliders me-2" style="color: var(--brass-gold-light);"></i>Forecasting Configuration &amp; Scope Controls
+      </h5>
+      <small class="text-muted">Select an interior trade material, optional supplier stream, and forecasting time horizon</small>
+    </div>
+    {% if selected_material %}
+      <span class="badge bg-light text-secondary border font-mono">
+        {{ selected_material.category }} &bull; Unit: {{ selected_material.unit }}
+      </span>
+    {% endif %}
+  </div>
+
+  <form method="GET" action="{{ url_for('forecasting.index') }}" class="row g-3 align-items-end">
+    <!-- A. Material Selection -->
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold">Material to Forecast <span class="text-danger">*</span></label>
+      <select name="material_id" class="form-select form-select-sm" onchange="this.form.submit()">
+        {% for m in materials %}
+          <option value="{{ m.id }}" {% if m.id == selected_material_id %}selected{% endif %}>
+            {{ m.name }} ({{ m.category }}) — {{ m.count }} quotes
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- B. Supplier Selection -->
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Supplier Stream</label>
+      <select name="supplier_id" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="" {% if not selected_supplier_id %}selected{% endif %}>
+          All Suppliers (Daily Median Aggregate)
+        </option>
+        {% for s in suppliers_for_material %}
+          <option value="{{ s.id }}" {% if selected_supplier_id == s.id %}selected{% endif %}>
+            {{ s.name }} ({{ s.quote_count }} quotes)
+          </option>
+        {% endfor %}
+      </select>
+      <div class="form-text" style="font-size: 0.7rem;">Never mixes supplier series incorrectly.</div>
+    </div>
+
+    <!-- C. Horizon Selection -->
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Forecast Horizon</label>
+      <div class="btn-group w-100" role="group">
+        <a href="{{ url_for('forecasting.index', material_id=selected_material_id, supplier_id=selected_supplier_id, horizon=7, data_mode=data_mode, model=selected_model) }}"
+           class="btn btn-sm font-mono {% if horizon_days == 7 %}btn-dark{% else %}btn-outline-secondary{% endif %}">7d</a>
+        <a href="{{ url_for('forecasting.index', material_id=selected_material_id, supplier_id=selected_supplier_id, horizon=15, data_mode=data_mode, model=selected_model) }}"
+           class="btn btn-sm font-mono {% if horizon_days == 15 %}btn-dark{% else %}btn-outline-secondary{% endif %}">15d</a>
+        <a href="{{ url_for('forecasting.index', material_id=selected_material_id, supplier_id=selected_supplier_id, horizon=30, data_mode=data_mode, model=selected_model) }}"
+           class="btn btn-sm font-mono {% if horizon_days == 30 %}btn-dark{% else %}btn-outline-secondary{% endif %}">30d</a>
+      </div>
+    </div>
+
+    <!-- Data Integrity Source Mode -->
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Data Provenance Mode</label>
+      <select name="data_mode" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="all" {% if data_mode == 'all' %}selected{% endif %}>
+          Sample + Verified Data (Demo Mode)
+        </option>
+        <option value="verified_only" {% if data_mode == 'verified_only' %}selected{% endif %}>
+          Verified Market Quotations Only
+        </option>
+      </select>
+      <div class="form-text" style="font-size: 0.7rem;">Enforces data integrity; never fabricates market prices.</div>
+    </div>
+  </form>
+</div>
+
+<!-- Error or Notice Display -->
+{% if forecast_error %}
+  <div class="alert alert-{{ forecast_error.type }} shadow-sm p-4 mb-4" role="alert" style="border-radius: 8px;">
+    <div class="d-flex align-items-start gap-3">
+      <i class="bi {% if forecast_error.type == 'warning' %}bi-exclamation-triangle-fill{% elif forecast_error.type == 'danger' %}bi-x-octagon-fill{% else %}bi-info-circle-fill{% endif %} fs-4"></i>
+      <div>
+        <h5 class="fw-bold alert-heading mb-1">{{ forecast_error.title }}</h5>
+        <p class="mb-2 small">{{ forecast_error.message }}</p>
+        {% if data_mode == 'verified_only' %}
+          <a href="{{ url_for('forecasting.index', material_id=selected_material_id, supplier_id=selected_supplier_id, horizon=horizon_days, data_mode='all') }}"
+             class="btn btn-sm btn-outline-dark mt-1">
+            <i class="bi bi-arrow-repeat me-1"></i>Switch to Demonstration Sample Data
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+{% if forecast_result and kpi_data %}
+  <!-- Forecast Origin & Data Freshness Audit Banner -->
+  <div class="card p-3 mb-4 shadow-sm" style="border-left: 4px solid {% if kpi_data.freshness_status == 'FRESH' %}var(--forest-green){% else %}var(--amber-warning){% endif %};">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+      <div class="d-flex align-items-start gap-3">
+        <div class="metric-icon-box {% if kpi_data.freshness_status == 'FRESH' %}metric-icon-forest{% else %}metric-icon-brass{% endif %}" style="width: 42px; height: 42px; font-size: 1.2rem;">
+          <i class="bi {% if kpi_data.freshness_status == 'FRESH' %}bi-shield-check{% else %}bi-clock-history{% endif %}"></i>
+        </div>
+        <div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="badge {% if kpi_data.freshness_status == 'FRESH' %}bg-success text-white{% else %}badge-gold{% endif %} font-mono" style="font-weight: 700; letter-spacing: 0.05em;">
+              DATA FRESHNESS: {{ kpi_data.freshness_status }}
+            </span>
+            <span class="badge bg-light text-secondary border font-mono">
+              <i class="bi bi-calendar-event me-1"></i>Projection Type: Historical-Origin
+            </span>
+            {% if kpi_data.data_origin in ['sample_only', 'mixed'] %}
+              <span class="badge badge-sample font-mono">Sample Data Series</span>
+            {% else %}
+              <span class="badge badge-verified font-mono">Verified Vendor Series</span>
+            {% endif %}
+          </div>
+          <div class="small text-secondary mb-1">
+            {{ kpi_data.freshness_message }}
+          </div>
+          <div class="small text-muted">
+            <strong>Observation Gap:</strong> {{ kpi_data.days_since_latest }} days elapsed between the latest recorded quotation ({{ kpi_data.latest_date }}) and today's audit date ({{ kpi_data.current_date }}). Projections begin immediately following the last quotation ({{ kpi_data.forecast_start_date }} &rarr; {{ kpi_data.forecast_end_date }}).
+          </div>
+        </div>
+      </div>
+      <div class="text-lg-end pt-2 pt-lg-0 border-secondary border-opacity-25 text-nowrap">
+        <div class="small text-muted" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em;">Projection Window</div>
+        <div class="fw-bold font-mono" style="font-size: 0.85rem; color: var(--text-heading);">{{ kpi_data.forecast_start_date }} &rarr; {{ kpi_data.forecast_end_date }}</div>
+        <div class="text-muted" style="font-size: 0.72rem;">Horizon: {{ kpi_data.horizon_days }} days</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Integrity Provenance Alert -->
+  {% if kpi_data.data_origin in ['sample_only', 'mixed'] %}
+    <div class="p-3 mb-4 rounded-3 d-flex align-items-center gap-3" style="background-color: var(--amber-warning-soft); border: 1px solid var(--amber-warning-border);">
+      <i class="bi bi-shield-exclamation fs-4" style="color: var(--amber-warning);"></i>
+      <div>
+        <span class="badge badge-sample me-2 font-mono">Sample Data Forecast</span>
+        <strong style="color: var(--amber-warning);">Demonstration Data Notice:</strong>
+        <span class="small text-secondary">
+          This forecast is computed from {{ kpi_data.sample_observations }} simulated sample quotation(s). It is intended exclusively for technical model evaluation and must <strong>not</strong> be treated as a live or guaranteed market price prediction.
+        </span>
+      </div>
+    </div>
+  {% else %}
+    <div class="p-3 mb-4 rounded-3 d-flex align-items-center gap-3" style="background-color: var(--forest-green-soft); border: 1px solid var(--forest-green-border);">
+      <i class="bi bi-shield-check fs-4" style="color: var(--forest-green);"></i>
+      <div>
+        <span class="badge badge-verified me-2 font-mono">Verified Data Forecast</span>
+        <strong style="color: var(--forest-green);">Verified Market Baseline:</strong>
+        <span class="small text-secondary">
+          Computed from {{ kpi_data.verified_observations }} authentic recorded vendor quotation(s). Forecasts remain statistical baselines and must be validated against current commercial terms.
+        </span>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- 2. Forecast Summary KPIs -->
+  <div class="row g-3 mb-4">
+    <!-- Current Historical Price -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card-metric h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="metric-title">Latest Historical Price</div>
+            <div class="metric-value font-mono">{{ kpi_data.latest_price|currency }}</div>
+            <div class="mt-1 small text-muted">
+              As of {{ kpi_data.latest_date or 'Recent' }} ({{ selected_material.unit }})
+            </div>
+          </div>
+          <div class="metric-icon-box metric-icon-forest">
+            <i class="bi bi-cash-stack"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Predicted Price -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card-metric h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="metric-title">{{ kpi_data.horizon_days }}-Day Projected Price</div>
+            <div class="metric-value font-mono" style="color: var(--brass-gold-light);">
+              {{ kpi_data.predicted_price|currency }}
+            </div>
+            <div class="mt-1 small">
+              <span class="badge bg-light text-secondary border font-mono" style="font-size: 0.7rem;">
+                Model: {{ kpi_data.active_model }}
+              </span>
+            </div>
+          </div>
+          <div class="metric-icon-box metric-icon-brass">
+            <i class="bi bi-graph-up-arrow"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Projected Change -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card-metric h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="metric-title">Projected Price Delta</div>
+            <div class="metric-value font-mono fs-4">
+              {% if kpi_data.diff > 0 %}
+                <span class="text-danger">+{{ kpi_data.diff|currency }}</span>
+              {% elif kpi_data.diff < 0 %}
+                <span style="color: var(--forest-green);">{{ kpi_data.diff|currency }}</span>
+              {% else %}
+                <span class="text-muted">{{ kpi_data.diff|currency }}</span>
+              {% endif %}
+            </div>
+            <div class="mt-1">
+              {% if kpi_data.diff > 0 %}
+                <span class="badge badge-increase font-mono">{{ kpi_data.pct_change|pct }} projected</span>
+              {% elif kpi_data.diff < 0 %}
+                <span class="badge badge-decrease font-mono">{{ kpi_data.pct_change|pct }} projected</span>
+              {% else %}
+                <span class="badge badge-stable font-mono">0.00% flat</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="metric-icon-box metric-icon-terracotta">
+            <i class="bi bi-percent"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data & Model Provenance -->
+    <div class="col-sm-6 col-xl-3">
+      <div class="card-metric h-100">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="metric-title">Training Data Base</div>
+            <div class="metric-value font-mono fs-4" style="color: var(--text-heading);">
+              {{ kpi_data.unique_dates }} <span class="fs-6 text-muted fw-normal">dated points</span>
+            </div>
+            <div class="mt-1 small text-muted">
+              {% if kpi_data.training_obs %}
+                {{ kpi_data.training_obs }} train / {{ kpi_data.testing_obs }} test points
+              {% else %}
+                {{ kpi_data.historical_count }} raw quotation records
+              {% endif %}
+            </div>
+          </div>
+          <div class="metric-icon-box metric-icon-slate">
+            <i class="bi bi-database"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Interactive Visualization Chart -->
+  <div class="card p-4 mb-4 shadow-sm">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 pb-2 border-bottom gap-2">
+      <div>
+        <h5 class="fw-bold mb-0 fs-6" style="color: var(--text-heading);">
+          <i class="bi bi-activity me-2" style="color: var(--forest-green);"></i>Historical Observations vs. {{ horizon_days }}-Day ML Forecast Trajectory
+        </h5>
+        <small class="text-muted">
+          Solid line represents historical quotations; dashed lines indicate algorithmic baseline projections past the forecast boundary
+        </small>
+      </div>
+      <!-- Model Display Filter -->
+      <div class="d-flex align-items-center gap-2">
+        <span class="small text-muted fw-semibold">Active Model:</span>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            {{ kpi_data.active_model }}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li>
+              <a class="dropdown-item small {% if selected_model == 'best' %}active{% endif %}"
+                 href="{{ url_for('forecasting.index', material_id=selected_material_id, supplier_id=selected_supplier_id, horizon=horizon_days, data_mode=data_mode, model='best') }}">
+                <i class="bi bi-stars me-1 text-warning"></i>Best Model (Holdout MAE: {{ kpi_data.best_model }})
+              </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            {% for mname in kpi_data.models_available %}
+              <li>
+                <a class="dropdown-item small {% if selected_model == mname %}active{% endif %}"
+                   href="{{ url_for('forecasting.index', material_id=selected_material_id, supplier_id=selected_supplier_id, horizon=horizon_days, data_mode=data_mode, model=mname) }}">
+                  {{ mname }}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart Container -->
+    <div style="position: relative; height: 380px; width: 100%;">
+      <canvas id="forecastChart"></canvas>
+    </div>
+
+    <!-- Visual Legend / Boundary Clarification -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-2 border-top small text-muted">
+      <div class="d-flex align-items-center gap-3">
+        <span><span class="badge rounded-pill me-1" style="background: var(--forest-green-light); width: 10px; height: 10px; display: inline-block;"></span>Historical Actuals ({{ kpi_data.aggregation }})</span>
+        <span><span class="badge rounded-pill me-1" style="background: var(--brass-gold); width: 10px; height: 10px; display: inline-block;"></span>{{ kpi_data.active_model }} (Projected)</span>
+        <span><span class="badge rounded-pill me-1" style="background: var(--brass-gold-light); border: 1px dashed var(--brass-gold); width: 10px; height: 10px; display: inline-block;"></span>Forecast Boundary ({{ kpi_data.latest_date }})</span>
+      </div>
+      <div>
+        <span>Measurement Unit: <strong>{{ selected_material.unit }}</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Model Holdout Evaluation & Cross-Algorithm Comparison -->
+  <div class="card p-4 mb-4 shadow-sm saas-table-container">
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+      <div>
+        <h5 class="fw-bold mb-0 fs-6" style="color: var(--text-heading);">
+          <i class="bi bi-check2-circle me-2" style="color: var(--brass-gold-light);"></i>Chronological Holdout Model Evaluation &amp; Error Metrics
+        </h5>
+        <small class="text-muted">Rigorous backtesting: earlier dates used for training, latest holdout dates evaluated for accuracy</small>
+      </div>
+      {% if forecast_result.evaluation %}
+        <span class="badge font-mono" style="background: var(--forest-green-soft); color: var(--forest-green-light); border: 1px solid var(--forest-green-border); font-weight: 600;">
+          <i class="bi bi-trophy me-1"></i>Best Model: {{ forecast_result.evaluation.best_model_by_mae }}
+        </span>
+      {% endif %}
+    </div>
+
+    {% if forecast_result.evaluation %}
+      <div class="table-responsive mb-3">
+        <table class="saas-table mb-0">
+          <thead>
+            <tr>
+              <th>Forecasting Algorithm</th>
+              <th class="text-end">MAE (Mean Absolute Error)</th>
+              <th class="text-end">RMSE (Root Mean Sq. Error)</th>
+              <th class="text-end">MAPE (%)</th>
+              <th>Holdout Predictions</th>
+              <th class="text-end">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in forecast_result.evaluation.models %}
+              <tr {% if m.model == forecast_result.evaluation.best_model_by_mae %}style="background-color: var(--forest-green-soft);"{% endif %}>
+                <td>
+                  <div class="fw-bold" style="color: var(--text-heading);">{{ m.model }}</div>
+                  {% if m.model == forecast_result.evaluation.best_model_by_mae %}
+                    <span class="badge bg-success text-white font-mono" style="font-size: 0.68rem;">Lowest Test Error (Best)</span>
+                  {% endif %}
+                </td>
+                <td class="text-end font-mono">
+                  <span class="fw-semibold">{{ "{:,.2f}".format(m.mae) }}</span> {{ selected_material.unit }}
+                </td>
+                <td class="text-end font-mono">
+                  <span class="fw-semibold">{{ "{:,.2f}".format(m.rmse) }}</span> {{ selected_material.unit }}
+                </td>
+                <td class="text-end font-mono">
+                  {% if m.mape is not none %}
+                    <span class="fw-semibold">{{ "{:,.2f}%".format(m.mape) }}</span>
+                  {% else %}
+                    <span class="text-muted">-</span>
+                  {% endif %}
+                </td>
+                <td class="small font-mono">
+                  [{% for p in m.predictions %}{{ "{:,.2f}".format(p) }}{% if not loop.last %}, {% endif %}{% endfor %}]
+                </td>
+                <td class="text-end">
+                  <a href="{{ url_for('forecasting.index', material_id=selected_material_id, supplier_id=selected_supplier_id, horizon=horizon_days, data_mode=data_mode, model=m.model) }}"
+                     class="btn btn-sm btn-outline-secondary" style="font-size: 0.72rem;">
+                    Select Model
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p-3 rounded-2 small" style="background-color: var(--bg-subtle);">
+        <i class="bi bi-info-circle me-1" style="color: var(--brass-gold-light);"></i>
+        <strong>Evaluation Methodology:</strong> Chronological holdout split using {{ forecast_result.evaluation.training_observations }} earlier observations (ending {{ forecast_result.evaluation.train_end_date }}) as training history, and {{ forecast_result.evaluation.testing_observations }} recent points (actual: {{ forecast_result.evaluation.actual }}) as out-of-sample test holdouts. Due to limited initial sample size, error metrics are experimental indicators rather than definitive production guarantees.
+      </div>
+    {% else %}
+      <div class="p-3 rounded-2 text-muted small" style="background-color: var(--bg-subtle);">
+        <i class="bi bi-info-circle me-1"></i>
+        {{ forecast_result.evaluation_message or "At least 5 distinct dated observations are required to conduct an out-of-sample holdout backtest." }}
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
+
+<!-- 5. Architecture & Dataset Readiness Overview (Preserved exact text strings) -->
+<div class="card p-4 mb-4 shadow-sm">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-8">
+      <h5 class="fw-bold mb-2 fs-6" style="color: var(--text-heading);">Machine Learning Architecture: Dataset Readiness</h5>
+      <p class="text-secondary small mb-3">
+        Algorithmic forecasting models require a sufficient historical baseline to identify genuine market price patterns without overfitting. MaterialIQ provides preserved time-series data collection, relational persistence, and price trajectory tracking. Automated predictive models (including Chronological Time-Series Regression and Exponential Smoothing) activate once individual materials accumulate sufficient dated quotation history.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge bg-light text-secondary border p-2"><i class="bi bi-database me-1 text-primary"></i>Preserved Time-Series Schema: Ready</span>
+        <span class="badge bg-light text-secondary border p-2"><i class="bi bi-graph-up me-1" style="color: var(--forest-green);"></i>Pandas Data Pipeline: Integrated</span>
+        <span class="badge bg-light text-secondary border p-2"><i class="bi bi-cpu me-1" style="color: var(--brass-gold-light);"></i>Forecasting Models: Scheduled for Stage 3</span>
+      </div>
+    </div>
+    <div class="col-lg-4 border-start-lg ps-lg-4">
+      <div class="p-3 rounded-3" style="background-color: var(--bg-subtle);">
+        <div class="text-muted small text-uppercase fw-semibold mb-1" style="letter-spacing: 0.05em;">Data Sufficiency Criteria</div>
+        <div class="fw-bold fs-5 mb-2 font-mono" style="color: var(--text-heading);">Min. {{ min_threshold }} Dated Quotes Required</div>
+        <div class="small text-muted mb-2">
+          Time-series forecasting models require chronological observations spaced across intervals to learn realistic seasonal and procurement price trends without overfitting synthetic noise.
+        </div>
+        <div class="d-flex justify-content-between small fw-semibold font-mono">
+          <span style="color: var(--forest-green-light);"><i class="bi bi-check-circle-fill me-1"></i>{{ ready_count }} Ready</span>
+          <span style="color: var(--terracotta-danger);"><i class="bi bi-hourglass-split me-1"></i>{{ insufficient_count }} Need More Quotes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 6. Live Material Data Readiness Table -->
+<div class="card mb-4 shadow-sm saas-table-container">
+  <div class="card-header border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h5 class="fw-bold mb-0" style="color: var(--text-heading);">
+        <i class="bi bi-clipboard2-data me-2" style="color: var(--brass-gold-light);"></i>Dataset Readiness Assessment
+      </h5>
+      <small class="text-muted">Live audit of stored quotation observations across the catalog</small>
+    </div>
+    <span class="badge bg-light text-secondary border font-mono">{{ materials|length }} Materials Audited</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="saas-table mb-0">
+      <thead>
+        <tr>
+          <th style="min-width: 240px; width: 30%;">Material &amp; Specification</th>
+          <th style="min-width: 130px; width: 14%;">Trade Category</th>
+          <th style="min-width: 110px; width: 12%;">Observations</th>
+          <th style="min-width: 180px; width: 16%;">Date Window</th>
+          <th style="min-width: 150px; width: 14%;">Sample vs Real</th>
+          <th style="min-width: 170px; width: 14%;">Forecasting Readiness</th>
+          <th style="min-width: 100px;" class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in materials %}
+        <tr {% if m.id == selected_material_id %}style="background-color: var(--forest-green-soft);"{% endif %}>
+          <td class="py-3">
+            <div class="d-flex align-items-center gap-2">
+              <a href="{{ url_for('forecasting.index', material_id=m.id) }}" class="fw-bold text-decoration-none" style="line-height: 1.35; color: var(--text-heading);">
+                {{ m.name }}
+              </a>
+              {% if m.id == selected_material_id %}
+                <span class="badge bg-dark text-white flex-shrink-0 font-mono" style="font-size: 0.65rem; padding: 0.25rem 0.45rem;">Active</span>
+              {% endif %}
+            </div>
+            <div class="small text-muted mt-1" style="font-size: 0.75rem;">
+              Unit: <span class="badge bg-light border font-mono" style="color: var(--text-heading);">{{ m.unit }}</span>
+            </div>
+          </td>
+          <td class="py-3">
+            <span class="badge bg-light text-secondary border font-mono text-truncate" style="max-width: 125px; display: inline-block;">{{ m.category }}</span>
+          </td>
+          <td class="py-3 font-mono">
+            <span class="fw-semibold" style="color: var(--text-heading);">{{ m.count }}</span>
+            <small class="text-muted">quotes</small>
+          </td>
+          <td class="py-3">
+            <small class="text-muted font-mono text-nowrap" style="font-size: 0.78rem;">
+              {{ m.earliest }} &rarr; {{ m.latest }}
+            </small>
+          </td>
+          <td class="py-3 text-nowrap">
+            <span class="badge badge-sample me-1 font-mono">{{ m.sample_count }} Sample</span>
+            {% if m.real_count > 0 %}
+              <span class="badge badge-verified font-mono">{{ m.real_count }} Real</span>
+            {% endif %}
+          </td>
+          <td class="py-3">
+            <span class="badge {{ m.badge_class }} font-mono" style="font-size: 0.75rem; white-space: normal; line-height: 1.25; padding: 0.35rem 0.5rem; display: inline-block;">
+              {{ m.status }}
+            </span>
+          </td>
+          <td class="py-3 text-end text-nowrap">
+            <a href="{{ url_for('forecasting.index', material_id=m.id) }}" class="btn btn-sm {% if m.id == selected_material_id %}btn-dark{% else %}btn-outline-secondary{% endif %}" title="Load Forecast in Dashboard">
+              <i class="bi bi-cpu me-1"></i>Forecast
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 7. Algorithmic Forecasting Methodology Explanations -->
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card p-4 h-100 shadow-sm">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="metric-icon-box metric-icon-forest" style="width: 36px; height: 36px; font-size: 1rem;">
+          <i class="bi bi-calculator"></i>
+        </div>
+        <h6 class="fw-bold mb-0" style="color: var(--text-heading);">Baseline Forecasters</h6>
+      </div>
+      <p class="small text-secondary mb-0">
+        Moving average and naive last-quote carry-forward baselines to establish a benchmark for predictive uplift before complex modeling.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card p-4 h-100 shadow-sm">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="metric-icon-box metric-icon-brass" style="width: 36px; height: 36px; font-size: 1rem;">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <h6 class="fw-bold mb-0" style="color: var(--text-heading);">Linear Regression &amp; Time-Series</h6>
+      </div>
+      <p class="small text-secondary mb-0">
+        Linear Regression and chronological extrapolation incorporating supplier lead-time, quarterly indices, and inflation trends without future data leakage.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card p-4 h-100 shadow-sm">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="metric-icon-box metric-icon-slate" style="width: 36px; height: 36px; font-size: 1rem;">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <h6 class="fw-bold mb-0" style="color: var(--text-heading);">Chronological Evaluation</h6>
+      </div>
+      <p class="small text-secondary mb-0">
+        Strict out-of-sample rolling-window backtesting using MAE (Mean Absolute Error) and RMSE to guarantee rigorous model validation.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if chart_data %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const chartEl = document.getElementById('forecastChart');
+  if (!chartEl) return;
+
+  const rawData = {{ chart_data|tojson }};
+  
+  // Combine all dates chronologically
+  const labels = [...rawData.history_dates, ...rawData.pred_dates];
+  
+  // Historical data series (padded with nulls for prediction dates)
+  const histData = [...rawData.history_prices];
+  for (let i = 0; i < rawData.pred_dates.length; i++) {
+    histData.push(null);
+  }
+
+  // Active prediction series connects from boundary
+  const activeModelName = rawData.active_model;
+  const activePredValues = rawData.models[activeModelName] || [];
+  
+  const activePredData = [];
+  for (let i = 0; i < rawData.history_dates.length; i++) {
+    if (i === rawData.history_dates.length - 1) {
+      activePredData.push(rawData.boundary_price);
+    } else {
+      activePredData.push(null);
+    }
+  }
+  for (let i = 0; i < activePredValues.length; i++) {
+    activePredData.push(activePredValues[i]);
+  }
+
+  const altPalette = ['#94A3B8', '#38BDF8', '#F472B6'];
+
+  function buildDatasets(theme) {
+    const histBorder = theme.isDark ? '#34D399' : '#065F46';
+    const histPoint = theme.isDark ? '#10B981' : '#065F46';
+    const predBorder = theme.isDark ? '#F5E2BE' : '#8C6320';
+    const predPoint = theme.isDark ? '#D6B477' : '#8C6320';
+
+    const sets = [
+      {
+        label: 'Historical Actuals (Recorded Quotations)',
+        data: histData,
+        borderColor: histBorder,
+        backgroundColor: theme.isDark ? 'rgba(52, 211, 153, 0.10)' : 'rgba(6, 95, 70, 0.08)',
+        borderWidth: 2.5,
+        pointBackgroundColor: histPoint,
+        pointBorderColor: '#ffffff',
+        pointRadius: 4.5,
+        pointHoverRadius: 6,
+        fill: false,
+        tension: 0.15
+      },
+      {
+        label: activeModelName + ' (Projected)',
+        data: activePredData,
+        borderColor: predBorder,
+        backgroundColor: theme.isDark ? 'rgba(214, 180, 119, 0.15)' : 'rgba(140, 99, 32, 0.12)',
+        borderWidth: 2.5,
+        borderDash: [5, 5],
+        pointBackgroundColor: predPoint,
+        pointBorderColor: '#ffffff',
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        fill: false,
+        tension: 0.1
+      }
+    ];
+
+    let altIdx = 0;
+    for (const [mname, mvals] of Object.entries(rawData.models)) {
+      if (mname !== activeModelName) {
+        const altData = [];
+        for (let i = 0; i < rawData.history_dates.length; i++) {
+          if (i === rawData.history_dates.length - 1) {
+            altData.push(rawData.boundary_price);
+          } else {
+            altData.push(null);
+          }
+        }
+        for (let i = 0; i < mvals.length; i++) {
+          altData.push(mvals[i]);
+        }
+        sets.push({
+          label: mname + ' (Comparison)',
+          data: altData,
+          borderColor: altPalette[altIdx % altPalette.length],
+          borderWidth: 1.5,
+          borderDash: [2, 4],
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          fill: false,
+          tension: 0.1
+        });
+        altIdx++;
+      }
+    }
+    return sets;
+  }
+
+  let theme = window.getMaterialIQChartTheme ? window.getMaterialIQChartTheme() : {
+    isDark: true,
+    textHeading: '#FFFFFF',
+    textBody: '#E0ECE6',
+    textMuted: '#A3BDB1',
+    gridColor: 'rgba(255, 255, 255, 0.08)',
+    tooltipBg: '#061611',
+    tooltipBorder: '#10B981',
+    tooltipTitle: '#FFFFFF',
+    tooltipBody: '#E0ECE6',
+    brassGold: '#D6B477'
+  };
+
+  let forecastChartInstance = new Chart(chartEl, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: buildDatasets(theme)
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        mode: 'index',
+        intersect: false
+      },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'top',
+          labels: {
+            boxWidth: 14,
+            usePointStyle: true,
+            color: theme.textBody,
+            font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: '500' }
+          }
+        },
+        tooltip: {
+          backgroundColor: theme.tooltipBg,
+          titleColor: theme.tooltipTitle,
+          bodyColor: theme.tooltipBody,
+          borderColor: theme.tooltipBorder,
+          borderWidth: 1,
+          titleFont: { size: 12, weight: 'bold' },
+          bodyFont: { size: 12 },
+          padding: 12,
+          boxPadding: 6,
+          usePointStyle: true,
+          callbacks: {
+            title: function(items) {
+              if (!items || !items.length) return '';
+              const dateStr = items[0].label;
+              if (dateStr === rawData.boundary_date) {
+                return dateStr + ' [Forecast Boundary / Latest Quote]';
+              }
+              const isFuture = rawData.pred_dates.includes(dateStr);
+              return dateStr + (isFuture ? ' [Algorithmic Projection]' : ' [Historical Recorded Quote]');
+            },
+            label: function(ctx) {
+              if (ctx.raw === null || ctx.raw === undefined) return null;
+              return '  ' + ctx.dataset.label + ': ₹ ' + Number(ctx.raw).toFixed(2) + ' / ' + rawData.unit;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: {
+            color: function(context) {
+              const currentTheme = window.getMaterialIQChartTheme ? window.getMaterialIQChartTheme() : theme;
+              if (context.tick && context.tick.label === rawData.boundary_date) {
+                return currentTheme.brassGold;
+              }
+              return currentTheme.gridColor;
+            },
+            lineWidth: function(context) {
+              if (context.tick && context.tick.label === rawData.boundary_date) {
+                return 2;
+              }
+              return 1;
+            }
+          },
+          ticks: {
+            color: theme.textMuted,
+            font: { size: 11 },
+            autoSkip: true,
+            maxTicksLimit: 12,
+            maxRotation: 30,
+            minRotation: 0,
+            callback: function(val, index) {
+              const dStr = this.getLabelForValue(val);
+              if (!dStr) return '';
+              const parts = dStr.split('-');
+              if (parts.length === 3) {
+                const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                const mIdx = parseInt(parts[1], 10) - 1;
+                const mName = months[mIdx] || parts[1];
+                return parts[2] + ' ' + mName;
+              }
+              return dStr;
+            }
+          }
+        },
+        y: {
+          grid: { color: theme.gridColor },
+          ticks: {
+            color: theme.textMuted,
+            font: { family: "'JetBrains Mono', monospace", size: 11 },
+            callback: function(val) {
+              return '₹ ' + Number(val).toLocaleString('en-IN');
+            }
+          }
+        }
+      }
+    }
+  });
+
+  // Register with global theme updater for seamless live toggling
+  if (window.registerMaterialIQChart) {
+    window.registerMaterialIQChart(function() {
+      if (!forecastChartInstance) return;
+      const t = window.getMaterialIQChartTheme();
+      forecastChartInstance.data.datasets = buildDatasets(t);
+      forecastChartInstance.options.plugins.legend.labels.color = t.textBody;
+      forecastChartInstance.options.plugins.tooltip.backgroundColor = t.tooltipBg;
+      forecastChartInstance.options.plugins.tooltip.titleColor = t.tooltipTitle;
+      forecastChartInstance.options.plugins.tooltip.bodyColor = t.tooltipBody;
+      forecastChartInstance.options.plugins.tooltip.borderColor = t.tooltipBorder;
+      forecastChartInstance.options.scales.x.ticks.color = t.textMuted;
+      forecastChartInstance.options.scales.y.ticks.color = t.textMuted;
+      forecastChartInstance.options.scales.y.grid.color = t.gridColor;
+      forecastChartInstance.update();
+    });
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

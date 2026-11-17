@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Architecture & Project Documentation{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <h2 class="h3 fw-bold mb-1" style="color: var(--text-heading); letter-spacing: -0.02em;">MaterialIQ Architecture & Documentation</h2>
+    <p class="text-muted small mb-0">System design, database architecture, and production readiness specifications.</p>
+  </div>
+  <div>
+    <span class="badge" style="background: var(--forest-green-soft); color: var(--forest-green); border: 1px solid var(--forest-green-border); font-weight: 600; padding: 0.5rem 0.8rem;">Architecture Verified</span>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- System Architecture Card -->
+  <div class="col-lg-8">
+    <div class="card p-4 mb-4">
+      <h5 class="fw-bold mb-3 fs-6 text-dark">1. System Scope & Core Functional Modules</h5>
+      <p class="text-secondary small">
+        MaterialIQ is an intelligent procurement platform tailored for small and medium-sized interior businesses, contractors, and fitout firms. The system provides an integrated architecture covering:
+      </p>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <div class="p-3 rounded-3 h-100" style="background-color: var(--bg-subtle);">
+            <h6 class="fw-bold mb-1" style="color: var(--forest-green);"><i class="bi bi-box-seam me-1"></i>Materials & Suppliers Catalog</h6>
+            <p class="small text-muted mb-0">Centralized database of materials (Plywood, MDF, Laminates, Tiles, Hardware, Paints) and vendor profiles with credit terms.</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 rounded-3 h-100" style="background-color: var(--bg-subtle);">
+            <h6 class="fw-bold mb-1" style="color: var(--brass-gold);"><i class="bi bi-tag me-1"></i>Preserved Price History</h6>
+            <p class="small text-muted mb-0">Multi-date quotation tracking without overwriting historical records. Supports invoices, formal quotes, and catalogue rates.</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 rounded-3 h-100" style="background-color: var(--bg-subtle);">
+            <h6 class="fw-bold mb-1 text-dark"><i class="bi bi-graph-up-arrow me-1"></i>Price Analytics Engine</h6>
+            <p class="small text-muted mb-0">Powered by Pandas: automatic calculation of price delta, percentage changes, minimum/maximum/average prices, and supplier matrices.</p>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 rounded-3 h-100" style="background-color: var(--bg-subtle);">
+            <h6 class="fw-bold mb-1" style="color: var(--forest-green);"><i class="bi bi-calculator me-1"></i>Project Cost Calculator</h6>
+            <p class="small text-muted mb-0">Dynamic Bill of Quantities (BOQ) estimator auto-fetching latest supplier rates, enforcing unit validation, and itemizing costs.</p>
+          </div>
+        </div>
+      </div>
+
+      <h5 class="fw-bold mt-4 mb-3 fs-6 text-dark">2. MySQL Database Migration Architecture</h5>
+      <p class="text-secondary small">
+        The application operates on SQLite (<code>materialiq.db</code>) with strict foreign key constraints enabled. The schema is designed using ANSI SQL standard types, allowing seamless migration to MySQL for multi-tenant cloud deployment:
+      </p>
+
+      <div class="table-responsive">
+        <table class="table table-bordered table-sm" style="font-size: 0.85rem;">
+          <thead>
+            <tr>
+              <th>SQLite Data Type</th>
+              <th>Target MySQL Data Type</th>
+              <th>Migration Mapping Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>INTEGER PRIMARY KEY AUTOINCREMENT</code></td>
+              <td><code>INT AUTO_INCREMENT PRIMARY KEY</code></td>
+              <td>Primary keys for materials, suppliers, price records, and estimates</td>
+            </tr>
+            <tr>
+              <td><code>REAL</code></td>
+              <td><code>DECIMAL(12, 2)</code> or <code>DOUBLE</code></td>
+              <td>Precision currency and pricing storage without floating-point drift</td>
+            </tr>
+            <tr>
+              <td><code>TEXT</code></td>
+              <td><code>VARCHAR(255)</code> / <code>TEXT</code></td>
+              <td>Material names, specifications, supplier addresses, and notes</td>
+            </tr>
+            <tr>
+              <td><code>DATE</code></td>
+              <td><code>DATE</code></td>
+              <td>Quotation dates for time-series aggregation</td>
+            </tr>
+            <tr>
+              <td><code>TIMESTAMP DEFAULT CURRENT_TIMESTAMP</code></td>
+              <td><code>DATETIME DEFAULT CURRENT_TIMESTAMP</code></td>
+              <td>Audit trails for record creation and updates</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tech Stack Sidebar -->
+  <div class="col-lg-4">
+    <div class="card p-4 mb-4">
+      <h6 class="fw-bold text-dark mb-3">Technology Stack</h6>
+      <ul class="list-unstyled small mb-0">
+        <li class="mb-2 d-flex justify-content-between pb-1 border-bottom">
+          <span class="text-muted">Backend:</span>
+          <span class="fw-semibold text-dark">Python 3.15 + Flask 3.1</span>
+        </li>
+        <li class="mb-2 d-flex justify-content-between pb-1 border-bottom">
+          <span class="text-muted">Data Processing:</span>
+          <span class="fw-semibold text-dark">Pandas 3.0 + NumPy 2.5</span>
+        </li>
+        <li class="mb-2 d-flex justify-content-between pb-1 border-bottom">
+          <span class="text-muted">Frontend Styling:</span>
+          <span class="fw-semibold text-dark">Plus Jakarta Sans + Bootstrap 5.3</span>
+        </li>
+        <li class="mb-2 d-flex justify-content-between pb-1 border-bottom">
+          <span class="text-muted">Visualizations:</span>
+          <span class="fw-semibold text-dark">Chart.js 4.4</span>
+        </li>
+        <li class="mb-2 d-flex justify-content-between">
+          <span class="text-muted">Database:</span>
+          <span class="fw-semibold text-dark">SQLite (MySQL Compatible)</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Data Quality Protocol -->
+    <div class="card p-4">
+      <h6 class="fw-bold text-dark mb-2">Demonstration Data Protocol</h6>
+      <p class="text-muted small mb-3">
+        In accordance with the project guidelines, all initial sample records are visibly marked with <code>[Sample Data]</code> tags. Users can add real supplier quotations at any time, which are immediately distinguished as <code>[Verified Quote]</code>.
+      </p>
+      <form action="{{ url_for('reset_sample_data') }}" method="POST">
+        <button type="submit" class="btn btn-outline-secondary btn-sm w-100">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Demo Data to Baseline
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

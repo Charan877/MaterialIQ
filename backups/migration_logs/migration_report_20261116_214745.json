@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-11-16T21:47:45.287917",
+  "db_path": "D:\\MaterialIQ\\materialiq.db",
+  "tables_created": 14,
+  "indexes_created": 19,
+  "categories_seeded": 0,
+  "subcategories_seeded": 0,
+  "units_seeded": 0,
+  "attributes_seeded": 0,
+  "brands_seeded": 0,
+  "material_families_seeded": 0,
+  "materials_mapped": 0,
+  "materials_skipped": 39,
+  "prices_mapped": 0,
+  "prices_skipped": 100,
+  "legacy_mappings": [],
+  "errors": []
+}

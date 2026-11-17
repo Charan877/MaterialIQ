@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071b15" />
+      <stop offset="50%" stop-color="#0a251e" />
+      <stop offset="100%" stop-color="#04120e" />
+    </linearGradient>
+    <pattern id="gridPattern" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(214, 180, 119, 0.05)" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="goldGlow" cx="50%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="rgba(214, 180, 119, 0.12)" />
+      <stop offset="100%" stop-color="rgba(0,0,0,0)" />
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="600" height="400" fill="url(#bgGrad)" />
+  <rect width="600" height="400" fill="url(#gridPattern)" />
+  <circle cx="300" cy="180" r="160" fill="url(#goldGlow)" />
+
+  <!-- Outer Border -->
+  <rect x="15" y="15" width="570" height="370" rx="10" fill="none" stroke="rgba(214, 180, 119, 0.25)" stroke-width="1.5" stroke-dasharray="6,4" />
+
+  <!-- Material Block Graphic (Isometric Slab) -->
+  <g transform="translate(300, 160)">
+    <!-- Top Face -->
+    <polygon points="0,-45 70,-10 0,25 -70,-10" fill="#13382c" stroke="#d6b477" stroke-width="1.5" />
+    <!-- Right Face -->
+    <polygon points="70,-10 70,12 0,47 0,25" fill="#0d2820" stroke="#d6b477" stroke-width="1.5" />
+    <!-- Left Face -->
+    <polygon points="-70,-10 -70,12 0,47 0,25" fill="#0a1f18" stroke="#d6b477" stroke-width="1.5" />
+    <!-- Subtle Specular Highlight -->
+    <line x1="0" y1="-45" x2="0" y2="25" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+  </g>
+
+  <!-- Status & Message -->
+  <text x="300" y="260" font-family="'Cinzel', 'Playfair Display', Georgia, serif" font-size="17" font-weight="600" fill="#f8fafc" text-anchor="middle" letter-spacing="1.5">
+    PHYSICAL SPECIMEN PENDING
+  </text>
+  <text x="300" y="285" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="12" fill="#94a3b8" text-anchor="middle" letter-spacing="0.5">
+    Authentic architectural photograph being verified with trade supplier
+  </text>
+  <rect x="220" y="310" width="160" height="24" rx="12" fill="rgba(214, 180, 119, 0.12)" stroke="rgba(214, 180, 119, 0.3)" stroke-width="1" />
+  <text x="300" y="326" font-family="'JetBrains Mono', monospace" font-size="10" font-weight="600" fill="#d6b477" text-anchor="middle" letter-spacing="1">
+    MATERIALIQ VERIFIED
+  </text>
+</svg>

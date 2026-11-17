@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Machine-Learning Price Forecasting - MaterialIQ{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="badge badge-neutral">Stage 3 Planned Scope</span>
+      <span class="badge" style="background: var(--brass-gold-soft); color: var(--brass-gold); border: 1px solid var(--brass-gold-border);">Data Pipeline Ready</span>
+    </div>
+    <h2 class="h3 fw-bold mb-0" style="color: var(--text-heading); letter-spacing: -0.02em;">Machine-Learning Price Forecasting</h2>
+  </div>
+  <div>
+    <a href="{{ url_for('prices.new') }}" class="btn btn-outline-primary btn-sm">
+      <i class="bi bi-plus-circle me-1"></i>Record New Quotation
+    </a>
+  </div>
+</div>
+
+<!-- Architecture & Readiness Overview -->
+<div class="card p-4 mb-4">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-8">
+      <h5 class="fw-bold text-dark mb-2 fs-6">Machine Learning Architecture: Dataset Readiness</h5>
+      <p class="text-secondary small mb-3">
+        Algorithmic forecasting models require a sufficient historical baseline to identify genuine market price patterns without overfitting. MaterialIQ provides preserved time-series data collection, relational persistence, and price trajectory tracking. Automated predictive models (including Chronological Time-Series Regression and Exponential Smoothing) activate once individual materials accumulate sufficient dated quotation history.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge badge-neutral p-2"><i class="bi bi-database me-1 text-primary"></i>Preserved Time-Series Schema: Ready</span>
+        <span class="badge badge-neutral p-2"><i class="bi bi-graph-up me-1" style="color: var(--forest-green);"></i>Pandas Data Pipeline: Integrated</span>
+        <span class="badge badge-neutral p-2"><i class="bi bi-cpu me-1" style="color: var(--brass-gold);"></i>Forecasting Models: Scheduled for Stage 3</span>
+      </div>
+    </div>
+    <div class="col-lg-4 border-start-lg ps-lg-4">
+      <div class="p-3 rounded-3" style="background-color: var(--bg-subtle);">
+        <div class="text-muted small text-uppercase fw-semibold mb-1" style="letter-spacing: 0.05em;">Data Sufficiency Criteria</div>
+        <div class="fw-bold fs-5 text-dark mb-2">Min. {{ min_threshold }} Dated Quotes Required</div>
+        <div class="small text-muted mb-2">
+          Time-series forecasting models require chronological observations spaced across intervals to learn realistic seasonal and procurement price trends without overfitting synthetic noise.
+        </div>
+        <div class="d-flex justify-content-between small fw-semibold">
+          <span style="color: var(--forest-green);"><i class="bi bi-check-circle-fill me-1"></i>{{ ready_count }} Ready</span>
+          <span style="color: var(--terracotta-danger);"><i class="bi bi-hourglass-split me-1"></i>{{ insufficient_count }} Need More Quotes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Live Material Data Readiness Table -->
+<div class="card mb-4">
+  <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+    <div>
+      <h5 class="fw-bold mb-0 text-dark">Dataset Readiness Assessment by Material</h5>
+      <small class="text-muted">Live audit of stored quotation observations across the catalog</small>
+    </div>
+    <span class="badge badge-neutral">{{ materials|length }} Materials Audited</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Material</th>
+          <th>Category</th>
+          <th>Total Observations</th>
+          <th>Date Horizon</th>
+          <th>Sample vs Real Data</th>
+          <th>Forecasting Readiness Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in materials %}
+        <tr>
+          <td>
+            <a href="{{ url_for('materials.view', id=m.id) }}" class="fw-bold text-dark text-decoration-none">
+              {{ m.name }}
+            </a>
+          </td>
+          <td><span class="badge badge-neutral">{{ m.category }}</span></td>
+          <td>
+            <span class="fw-semibold text-dark">{{ m.count }}</span>
+            <small class="text-muted">quotations</small>
+          </td>
+          <td>
+            <small class="text-muted">{{ m.earliest }} &rarr; {{ m.latest }}</small>
+          </td>
+          <td>
+            <span class="badge badge-sample me-1">{{ m.sample_count }} Sample</span>
+            {% if m.real_count > 0 %}
+              <span class="badge badge-real">{{ m.real_count }} Real</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge {{ m.badge_class }}">{{ m.status }}</span>
+          </td>
+          <td class="text-end">
+            <a href="{{ url_for('prices.new', material_id=m.id) }}" class="btn btn-sm btn-outline-primary" title="Add Dated Quotation">
+              <i class="bi bi-plus-circle me-1"></i>Add Quote
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Planned Algorithmic Forecasting Methodology -->
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card p-4 h-100">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="metric-icon-box metric-icon-forest" style="width: 36px; height: 36px; font-size: 1rem;">
+          <i class="bi bi-calculator"></i>
+        </div>
+        <h6 class="fw-bold mb-0 text-dark">Baseline Forecasters</h6>
+      </div>
+      <p class="small text-secondary mb-0">
+        Moving average and naive last-quote carry-forward baselines to establish a benchmark for predictive uplift before complex modeling.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card p-4 h-100">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="metric-icon-box metric-icon-brass" style="width: 36px; height: 36px; font-size: 1rem;">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <h6 class="fw-bold mb-0 text-dark">Linear & Time-Series Regression</h6>
+      </div>
+      <p class="small text-secondary mb-0">
+        Scikit-learn chronological regression incorporating supplier lead-time, quarterly indices, and inflation trends without future data leakage.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card p-4 h-100">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="metric-icon-box metric-icon-slate" style="width: 36px; height: 36px; font-size: 1rem;">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <h6 class="fw-bold mb-0 text-dark">Chronological Evaluation</h6>
+      </div>
+      <p class="small text-secondary mb-0">
+        Strict out-of-sample rolling-window backtesting using MAE (Mean Absolute Error) and RMSE to guarantee rigorous model validation.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

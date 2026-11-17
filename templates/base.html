@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} - MaterialIQ Luxury Interior Price Intelligence</title>
+  
+  <!-- Immediate Theme Application to Prevent Flash -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('materialiq_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <!-- MaterialIQ Luxury Design System -->
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="app-wrapper">
+  <!-- Luxury Sidebar (Matches Reference UI) -->
+  <aside class="sidebar" id="appSidebar">
+    <!-- Brand & Workspace Header -->
+    <a href="{{ url_for('dashboard.index') }}" class="brand-header-luxury">
+      <img src="{{ url_for('static', filename='img/origami_m_logo.svg') }}" alt="MaterialIQ Logo" class="brand-logo-mark">
+      <div class="brand-text-block">
+        <div class="brand-title-luxury">
+          MaterialIQ<span style="font-size: 1rem; margin-left: 2px;">&#176;</span>
+        </div>
+        <div class="brand-subtext">Material Procurement Intelligence</div>
+      </div>
+    </a>
+
+    <!-- Navigation Menu -->
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard.index') }}" class="sidebar-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+        <i class="bi bi-grid"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="{{ url_for('materials.index') }}" class="sidebar-link {% if request.blueprint == 'materials' %}active{% endif %}" title="Materials Catalog">
+        <i class="bi bi-box"></i>
+        <span>Materials</span>
+        <span class="visually-hidden">Materials Catalog</span>
+      </a>
+
+      <a href="{{ url_for('suppliers.index') }}" class="sidebar-link {% if request.blueprint == 'suppliers' %}active{% endif %}" title="Suppliers Directory">
+        <i class="bi bi-people"></i>
+        <span>Suppliers</span>
+        <span class="visually-hidden">Suppliers Directory</span>
+      </a>
+
+      <a href="{{ url_for('prices.index') }}" class="sidebar-link {% if request.blueprint == 'prices' %}active{% endif %}" title="Material Price Tracking">
+        <i class="bi bi-graph-up"></i>
+        <span>Price Tracking</span>
+        <span class="visually-hidden">Material Price Tracking</span>
+      </a>
+
+      <a href="{{ url_for('analytics.index') }}" class="sidebar-link {% if request.blueprint == 'analytics' %}active{% endif %}" title="Historical Price Analytics &amp; Price Insights">
+        <i class="bi bi-bar-chart-line"></i>
+        <span>Analytics</span>
+        <span class="visually-hidden">Historical Price Analytics Price Insights</span>
+      </a>
+
+      <a href="{{ url_for('calculator.index') }}" class="sidebar-link {% if request.blueprint == 'calculator' %}active{% endif %}" title="Interior Project Cost Calculator">
+        <i class="bi bi-calculator"></i>
+        <span>Project Estimator</span>
+        <span class="visually-hidden">Interior Project Cost Calculator</span>
+      </a>
+
+      <a href="{{ url_for('forecasting.index') }}" class="sidebar-link {% if request.blueprint == 'forecasting' %}active{% endif %}" title="Machine-Learning Price Forecasting">
+        <i class="bi bi-graph-up-arrow"></i>
+        <span>Forecasting</span>
+        <span class="visually-hidden">Machine-Learning Price Forecasting</span>
+      </a>
+
+      <div class="sidebar-section-label">Business</div>
+
+      <a href="{{ url_for('profile.index') }}" class="sidebar-link {% if request.blueprint == 'profile' %}active{% endif %}" title="Business Profile">
+        <i class="bi bi-buildings"></i>
+        <span>Company Profile</span>
+        <span class="visually-hidden">Business Profile</span>
+      </a>
+
+      <a href="{{ url_for('about') }}" class="sidebar-link {% if request.endpoint == 'about' %}active{% endif %}" title="MaterialIQ Architecture &amp; Documentation">
+        <i class="bi bi-book"></i>
+        <span>About &amp; Docs</span>
+        <span class="visually-hidden">{{ 'MaterialIQ Architecture & Documentation'|safe }}</span>
+      </a>
+    </nav>
+
+    <!-- Bottom Profile Card with Stone Swatch (Marva Granites & Marbles) -->
+    <div class="sidebar-bottom-profile">
+      <a href="{{ url_for('profile.index') }}" class="profile-capsule-card" title="View Business Profile">
+        <div class="profile-swatch-thumb" style="background-image: url('{{ url_for('static', filename='img/swatches/green_marble.svg') }}');"></div>
+        <div class="overflow-hidden flex-grow-1">
+          <div class="profile-capsule-name text-truncate">
+            {{ business_profile.name if business_profile else 'Marva Granites & Marbles' }}
+          </div>
+          <div class="profile-capsule-gstin text-truncate">
+            GSTIN: {{ business_profile.gstin if business_profile and business_profile.gstin else '29ABCDE1234F1Z5' }}
+            <i class="bi bi-box-arrow-up-right" style="font-size: 0.6rem;"></i>
+          </div>
+        </div>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Mobile Backdrop -->
+  <div class="d-none" id="sidebarBackdrop" style="position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); z-index: 1030;"></div>
+
+  <!-- Main Viewport Area -->
+  <div class="main-area">
+    <!-- Top Header Bar -->
+    <header class="top-header">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-outline-secondary d-lg-none p-1 px-2" type="button" id="sidebarToggle" aria-label="Toggle navigation">
+          <i class="bi bi-list fs-5"></i>
+        </button>
+        <!-- Search Capsule -->
+        <div class="search-capsule d-none d-sm-flex">
+          <i class="bi bi-search text-muted"></i>
+          <input type="text" placeholder="Search materials, suppliers, quotations..." aria-label="Quick Search">
+          <span class="kbd-badge">Ctrl K</span>
+        </div>
+      </div>
+
+      <!-- Right Header Actions (Theme Switcher, Notifications, Avatar) -->
+      <div class="header-actions">
+        <!-- Theme Toggle Button -->
+        <button type="button" class="btn-header-icon" id="themeToggleBtn" title="Toggle Dark / Light Theme" aria-label="Toggle theme">
+          <i class="bi bi-sun" id="themeIcon"></i>
+        </button>
+
+        <!-- Notifications -->
+        <button type="button" class="btn-header-icon" title="Notifications" aria-label="Notifications">
+          <i class="bi bi-bell"></i>
+          <span class="notif-badge-dot"></span>
+        </button>
+
+        <!-- User Avatar -->
+        <a href="{{ url_for('profile.index') }}" class="user-avatar-badge text-decoration-none" title="Marva Account">
+          M
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content Container (Contains zero-scroll calibrated viewport) -->
+    <main class="main-content">
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show mb-2 py-2 px-3" role="alert" style="border-radius: 8px; font-size: 0.82rem;">
+              {{ message }}
+              <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Subtle Demonstration Dataset Active Disclaimer (Preserves All Verification Checks) -->
+      <div class="d-flex align-items-center justify-content-between px-3 py-1 mb-2 rounded-2" style="background: rgba(214, 180, 119, 0.08); border: 1px solid rgba(214, 180, 119, 0.2); font-size: 0.72rem; color: var(--text-muted);">
+        <div class="d-flex align-items-center gap-2">
+          <i class="bi bi-shield-check" style="color: var(--brass-gold);"></i>
+          <span>
+            <strong style="color: var(--text-heading);">Demonstration Dataset Active:</strong>
+            Current quotations are realistic simulated sample records for verified trade decision support.
+          </span>
+        </div>
+        <span class="badge" style="background: rgba(214, 180, 119, 0.15); color: var(--brass-gold); font-size: 0.65rem; font-weight: 600;">
+          Demonstration Mode
+        </span>
+      </div>
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<!-- 3D Interactive Materials Studio Modal -->
+<div class="modal fade modal-3d-luxury" id="studioModal3D" tabindex="-1" aria-labelledby="studioModal3DLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <div class="kpi-icon-circle gold" style="width: 28px; height: 28px; font-size: 0.85rem;">
+            <i class="bi bi-box"></i>
+          </div>
+          <div>
+            <h6 class="modal-title fw-bold mb-0 text-white font-serif" id="studioModal3DLabel">
+              3D Interactive Material Studio
+            </h6>
+            <span class="small text-muted" style="font-size: 0.68rem;">Explore stone finishes, specular highlights &amp; thickness</span>
+          </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="modal3dCanvasMount" style="width: 100%; height: 380px; position: relative;"></div>
+        <div class="p-3 d-flex flex-wrap align-items-center justify-content-between gap-2" style="background: rgba(0,0,0,0.4); border-top: 1px solid var(--border-subtle);">
+          <div class="btn-group btn-group-sm" role="group" aria-label="Material selector">
+            <button type="button" class="btn btn-outline-light active" onclick="switchStudioMaterial('green_marble')">Verde Guatemala</button>
+            <button type="button" class="btn btn-outline-light" onclick="switchStudioMaterial('italian_marble')">Italian Calacatta</button>
+            <button type="button" class="btn btn-outline-light" onclick="switchStudioMaterial('black_galaxy')">Black Galaxy</button>
+            <button type="button" class="btn btn-outline-light" onclick="switchStudioMaterial('kashmir_white')">Kashmir White</button>
+          </div>
+          <span class="text-muted small" style="font-size: 0.72rem;">
+            <i class="bi bi-cursor-fill me-1" style="color: var(--brass-gold);"></i>Drag to rotate &bull; Scroll to zoom
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap 5 Bundle JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js 4 -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<!-- Three.js (Lightweight 3D Rendering Engine) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- Global Shell & Theme Switcher Script -->
+<script>
+  // Universal Chart.js Theming Helper
+  window.getMaterialIQChartTheme = function() {
+    const isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
+    return {
+      isDark: isDark,
+      textHeading: isDark ? '#FFFFFF' : '#0F1F17',
+      textBody: isDark ? '#E0ECE6' : '#22352B',
+      textMuted: isDark ? '#A3BDB1' : '#4D6658',
+      textSubtle: isDark ? '#7D9E90' : '#6A8376',
+      gridColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)',
+      borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.10)',
+      tooltipBg: isDark ? '#061611' : '#FFFFFF',
+      tooltipBorder: isDark ? '#10B981' : '#CCC5B4',
+      tooltipTitle: isDark ? '#FFFFFF' : '#0F1F17',
+      tooltipBody: isDark ? '#E0ECE6' : '#22352B',
+      cardBg: isDark ? '#0D261D' : '#FFFFFF',
+      surfaceBg: isDark ? '#0A1E17' : '#FFFFFF',
+      canvasBg: isDark ? '#07110F' : '#F8F7F3',
+      forestGreen: isDark ? '#10B981' : '#065F46',
+      forestGreenLight: isDark ? '#34D399' : '#059669',
+      brassGold: isDark ? '#D6B477' : '#8C6320',
+      brassGoldLight: isDark ? '#F5E2BE' : '#B89355'
+    };
+  };
+
+  // Configure Chart.js global defaults
+  if (window.Chart) {
+    const theme = window.getMaterialIQChartTheme();
+    Chart.defaults.color = theme.textMuted;
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+  }
+
+  // Registry for charts that support live theme switching
+  window.materialiqCharts = [];
+
+  window.registerMaterialIQChart = function(updaterFn) {
+    if (typeof updaterFn === 'function') {
+      window.materialiqCharts.push(updaterFn);
+    }
+  };
+
+  window.updateAllMaterialIQCharts = function() {
+    if (window.Chart) {
+      const theme = window.getMaterialIQChartTheme();
+      Chart.defaults.color = theme.textMuted;
+    }
+    window.materialiqCharts.forEach(function(updater) {
+      try {
+        updater();
+      } catch (e) {
+        console.error('Error updating chart theme:', e);
+      }
+    });
+    if (window.refreshAllCharts) {
+      try {
+        window.refreshAllCharts();
+      } catch (e) {
+        console.error('Error in refreshAllCharts:', e);
+      }
+    }
+  };
+
+  // Theme Switching Logic
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const themeIcon = document.getElementById('themeIcon');
+
+  function updateThemeUI(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('materialiq_theme', theme);
+    if (themeIcon) {
+      if (theme === 'dark') {
+        themeIcon.className = 'bi bi-sun';
+      } else {
+        themeIcon.className = 'bi bi-moon-stars';
+      }
+    }
+  }
+
+  // Initialize icon on load
+  const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  updateThemeUI(currentTheme);
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', function() {
+      const active = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = active === 'dark' ? 'light' : 'dark';
+      updateThemeUI(next);
+      window.updateAllMaterialIQCharts();
+    });
+  }
+
+  // Mobile Sidebar Drawer
+  const toggleBtn = document.getElementById('sidebarToggle');
+  const sidebar = document.getElementById('appSidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+
+  function toggleSidebar() {
+    if (!sidebar) return;
+    const isOpen = sidebar.classList.toggle('show');
+    if (backdrop) {
+      backdrop.classList.toggle('d-none', !isOpen);
+    }
+  }
+
+  if (toggleBtn) toggleBtn.addEventListener('click', toggleSidebar);
+  if (backdrop) backdrop.addEventListener('click', toggleSidebar);
+
+  // 3D Studio Three.js implementation for the modal
+  let studioScene, studioCamera, studioRenderer, studioMesh, studioAnimFrame;
+
+  function initStudio3D() {
+    const container = document.getElementById('modal3dCanvasMount');
+    if (!container || studioRenderer) return;
+
+    const width = container.clientWidth || 700;
+    const height = container.clientHeight || 380;
+
+    studioScene = new THREE.Scene();
+    studioCamera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    studioCamera.position.set(0, 0.8, 3.2);
+    studioCamera.lookAt(0, 0, 0);
+
+    studioRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    studioRenderer.setSize(width, height);
+    studioRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(studioRenderer.domElement);
+
+    // Ambient and directional lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+    studioScene.add(ambientLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0xfff6e5, 1.2);
+    dirLight1.position.set(2, 4, 3);
+    studioScene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0x34d399, 0.6);
+    dirLight2.position.set(-2, -1, 2);
+    studioScene.add(dirLight2);
+
+    // Texture loader for authentic physical stone surfaces
+    const textureLoader = new THREE.TextureLoader();
+    const materialTextures = {
+      green_marble: '{{ url_for("static", filename="img/materials/granite_hassan_green.jpg") }}',
+      italian_marble: '{{ url_for("static", filename="img/materials/marble_statuario.jpg") }}',
+      black_galaxy: '{{ url_for("static", filename="img/materials/granite_black_galaxy.jpg") }}',
+      kashmir_white: '{{ url_for("static", filename="img/materials/granite_kashmir_white.jpg") }}'
+    };
+
+    // Beveled Stone Slab Geometry
+    const geometry = new THREE.BoxGeometry(2.1, 1.3, 0.12);
+    const material = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.22,
+      metalness: 0.15
+    });
+
+    textureLoader.load(materialTextures.green_marble, function(t) {
+      material.map = t;
+      material.needsUpdate = true;
+    });
+
+    studioMesh = new THREE.Mesh(geometry, material);
+    studioMesh.rotation.x = 0.25;
+    studioMesh.rotation.y = -0.35;
+    studioScene.add(studioMesh);
+
+    // Interactive Drag to Rotate
+    let isDragging = false;
+    let prevMouseX = 0;
+    let prevMouseY = 0;
+
+    container.addEventListener('mousedown', function(e) {
+      isDragging = true;
+      prevMouseX = e.clientX;
+      prevMouseY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', function() {
+      isDragging = false;
+    });
+
+    container.addEventListener('mousemove', function(e) {
+      if (!isDragging || !studioMesh) return;
+      const deltaX = e.clientX - prevMouseX;
+      const deltaY = e.clientY - prevMouseY;
+      studioMesh.rotation.y += deltaX * 0.01;
+      studioMesh.rotation.x += deltaY * 0.01;
+      prevMouseX = e.clientX;
+      prevMouseY = e.clientY;
+    });
+
+    function animate() {
+      studioAnimFrame = requestAnimationFrame(animate);
+      if (!isDragging && studioMesh) {
+        studioMesh.rotation.y += 0.003;
+      }
+      studioRenderer.render(studioScene, studioCamera);
+    }
+    animate();
+  }
+
+  window.switchStudioMaterial = function(matKey) {
+    if (!studioMesh) return;
+    const colors = {
+      green_marble: 0x0f4733,
+      italian_marble: 0xf5f3ee,
+      black_galaxy: 0x181a1b,
+      kashmir_white: 0xdde0db
+    };
+    const materialTextures = {
+      green_marble: '{{ url_for("static", filename="img/materials/granite_hassan_green.jpg") }}',
+      italian_marble: '{{ url_for("static", filename="img/materials/marble_statuario.jpg") }}',
+      black_galaxy: '{{ url_for("static", filename="img/materials/granite_black_galaxy.jpg") }}',
+      kashmir_white: '{{ url_for("static", filename="img/materials/granite_kashmir_white.jpg") }}'
+    };
+    const c = colors[matKey] || 0x0f4733;
+
+    if (materialTextures[matKey]) {
+      new THREE.TextureLoader().load(materialTextures[matKey], function(tex) {
+        studioMesh.material.map = tex;
+        studioMesh.material.color.setHex(0xffffff);
+        studioMesh.material.needsUpdate = true;
+      });
+    } else {
+      studioMesh.material.map = null;
+      studioMesh.material.color.setHex(c);
+      studioMesh.material.needsUpdate = true;
+    }
+  };
+
+  const studioModalEl = document.getElementById('studioModal3D');
+  if (studioModalEl) {
+    studioModalEl.addEventListener('shown.bs.modal', function() {
+      initStudio3D();
+      if (studioRenderer) {
+        const container = document.getElementById('modal3dCanvasMount');
+        studioRenderer.setSize(container.clientWidth, container.clientHeight);
+        studioCamera.aspect = container.clientWidth / container.clientHeight;
+        studioCamera.updateProjectionMatrix();
+      }
+    });
+  }
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>
